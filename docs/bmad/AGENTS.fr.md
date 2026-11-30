@@ -1,6 +1,6 @@
-# AGENTS — Équipe IA BMAD du projet News Ipsum
+# AGENTS — Équipe IA BMAD du projet
 
-> Ce document décrit les différents agents IA utilisables dans le cadre de la méthode BMAD appliquée au projet News Ipsum. Chaque agent a un rôle précis, un périmètre d'intervention défini et un mode d'activation.
+> Ce document décrit les différents agents IA utilisables dans le cadre de la méthode BMAD appliquée à ce projet. Chaque agent a un rôle précis, un périmètre d'intervention défini et un mode d'activation.
 
 ---
 
@@ -23,7 +23,6 @@
 
 **Exemples de tâches** :
 - Analyser les maquettes et en extraire les besoins fonctionnels
-- Identifier les questions à clarifier avec le commanditaire (Ilaria)
 - Faire une veille technique sur les librairies ou solutions à évaluer
 
 ---
@@ -52,8 +51,8 @@
 
 **Exemples de tâches** :
 - Définir la structure d'un nouveau store Pinia
-- Choisir entre plusieurs approches techniques (ex: librairie slider pour Top Columnist)
-- Concevoir le schéma de données pour une nouvelle fonctionnalité (ex: Newsletter, Tags)
+- Choisir entre plusieurs approches techniques (ex: export PDF / print pour le CV)
+- Concevoir le schéma de données pour une nouvelle fonctionnalité (ex: Resume, Skills)
 - Rédiger ou mettre à jour `ARCHITECTURE.md`
 
 ---

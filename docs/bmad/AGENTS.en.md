@@ -1,6 +1,6 @@
-# AGENTS — BMAD AI Team for the News Ipsum Project
+# AGENTS — BMAD AI Team for the Project
 
-> This document describes the AI agents that can be used within the BMAD method applied to the News Ipsum project. Each agent has a specific role, a defined scope, and an activation mode.
+> This document describes the AI agents that can be used within the BMAD method applied to this project. Each agent has a specific role, a defined scope, and an activation mode.
 
 ---
 
@@ -23,7 +23,6 @@
 
 **Example tasks**:
 - Analyze mockups and extract functional requirements
-- Identify questions to clarify with the stakeholder (Ilaria)
 - Perform technical research on libraries or solutions to evaluate
 
 ---
@@ -52,8 +51,8 @@
 
 **Example tasks**:
 - Define the structure of a new Pinia store
-- Choose between multiple technical approaches (example: slider library for Top Columnist)
-- Design data schema for a new feature (example: Newsletter, Tags)
+- Choose between multiple technical approaches (example: export PDF / print for the resume)
+- Design data schema for a new feature (example: Resume, Skills)
 - Write or update `ARCHITECTURE.md`
 
 ---
