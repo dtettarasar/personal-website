@@ -1,688 +1,594 @@
 # 📊 Data Model & Domain Structure
 ## Personal Site 25 - Complete Schema Documentation
 
-**Version:** 1.0  
-**Status:** Active Development (Data Migration Phase)  
-**Last Updated:** 2026-02-28  
+**Version:** 2.0  
+**Status:** Active (Centralized Content Layer + Optional Future MongoDB Migration)  
+**Last Updated:** 2026-11-30  
 **Owner:** Dylan Tettarasar
 
 ---
 
 ## 1. Overview
 
-This document defines all data entities, their relationships, validation rules, and current state of migration from hardcoded data to MongoDB persistence.
+This document defines all domain entities, TypeScript contracts, localization patterns, print projections, and the relationship between the current centralized data layer and any future MongoDB persistence.
 
-### Current State
-- ✅ **Experiences:** Partially migrated (site-content.ts)
-- ✅ **Languages:** Fully migrated (site-content.ts)
-- ✅ **Intro Text:** Fully migrated (site-content.ts)
-- 🟡 **Skills:** Hardcoded in components (skill-section.vue) - needs migration
-- 🟡 **Education:** Hardcoded in components (edu-section.vue) - needs migration
-- ⏳ **Projects:** Not yet implemented
-- ⏳ **Contact Messages:** Schema defined, API in progress
+### Architectural Rationale (`site-content.ts` vs MongoDB)
+Because this application is primarily a **personal portfolio & CV site**, editorial content is intentionally centralized in a single typed TypeScript module (`nuxt-app/server/database/site-content.ts`) rather than stored in MongoDB behind an admin back-office:
+- **Fast iteration & zero admin overhead:** Editing a single versioned file avoids building and maintaining CRUD endpoints, authentication, media uploads, and a back-office UI before they are needed.
+- **Clean decoupled pipeline:** Content already flows through `site-content.ts` → Nitro API routes (`/api/*`) → Pinia stores (`dataByLocale` cache) → Vue components.
+- **Migration-ready contracts:** The functions and return structures in `site-content.ts` (alongside the store interfaces) serve as a direct blueprint if the project later migrates editorial entities to MongoDB collections + an admin dashboard.
+- **MongoDB already wired:** Mongoose (`server/database/database.ts` + `server/plugins/database.ts`) is already connected for dynamic data needs — currently validated via the `TestMessage` model, and ready for future interactive features such as `ContactMessage`.
+
+### Current State (Codebase Reality)
+- ✅ **Global Config (`getGlobalConfig`):** Centralized in `site-content.ts` → `GET /api/config` → `configStore`
+- ✅ **Hero & Identity (`getHeroData`):** Centralized in `site-content.ts` → `GET /api/hero` → `heroStore` (FR/EN)
+- ✅ **Intro Texts (`getIntroText`, `getResumeIntroText`):** Centralized in `site-content.ts` → `/api/intro-text`, `/api/resume-intro-text` → `introStore`, `resumeIntroStore` (FR/EN)
+- ✅ **Resume Print Profile (`getResumePrintProfileText`):** Centralized in `site-content.ts` → `GET /api/resume-print-profile` → `resumePrintProfileStore` (FR/EN)
+- ✅ **Languages (`getLanguageContent`):** Centralized in `site-content.ts` → `GET /api/lang-content` → `languageContentStore` (FR/EN + print projection)
+- ✅ **Experiences (`getExperiences`):** Centralized in `site-content.ts` → `GET /api/experience` → `experienceStore` (FR/EN + `displayOnPrint` & `jobMissionsShort` projection)
+- ✅ **Skills (`getSkills`):** Centralized in `site-content.ts` → `GET /api/skills` → `skillsStore` (FR/EN + category/item `displayOnPrint` projection)
+- ✅ **Educations (`getEducations`):** Centralized in `site-content.ts` → `GET /api/educations` → `educationsStore` (FR/EN + `displayOnPrint` projection)
+- ✅ **Projects (`getProjects`):** Centralized in `site-content.ts` → `GET /api/projects` → `projectsStore` (FR/EN)
+- ✅ **Static UI Labels:** Centralized in `nuxt-app/constants/ui-labels.ts` (`{ fr, en }` dictionaries for navigation, home, resume, footer, accessibility)
+- ✅ **MongoDB Connectivity (`TestMessage`):** Active Mongoose model in `server/database/models/test-message.ts` (used by backend unit & integration tests)
+- ⏳ **Contact Messages (`ContactMessage`):** Planned MongoDB collection (`pages/contact.vue` currently ignored in `nuxt.config.ts`)
 
 ---
 
 ## 2. Core Data Entities
 
-### 2.1 Profile Entity
+For each editorial entity below, **Current Contract** reflects what is implemented in `site-content.ts`, Nitro API handlers, and Pinia stores; **Future MongoDB Schema (Optional)** documents the target persistence model if a database-backed CMS/back-office is introduced later.
 
-**Collection:** `profiles`  
-**Purpose:** Central user/profile information  
-**Ownership:** One profile per site (singleton pattern)
+---
 
-#### Schema
+### 2.1 Global Config & Hero Identity
+
+**Current Source:** `getGlobalConfig()` & `getHeroData(locale)` in `site-content.ts`  
+**API Endpoints:** `GET /api/config`, `GET /api/hero?locale=fr|en`  
+**Stores:** `useConfigStore` (`stores/configStore.ts`), `useHeroStore` (`stores/heroStore.ts`)  
+**Status:** ✅ Implemented
+
+#### Current TypeScript Contracts
 ```typescript
-interface Profile {
+// stores/configStore.ts
+export interface LocalizedConfigText {
+  fr: string
+  en: string
+}
+
+export interface GlobalConfig {
+  ownerName: string
+  phone: string
+  venue: string
+  website: string
+  availability: LocalizedConfigText
+  transport: LocalizedConfigText
+}
+
+// stores/heroStore.ts
+export interface HeroData {
+  img: string
+  imgAlt: string
+  title: string
+  subtitle: string
+  specialty: string
+  links: {
+    email: string
+    linkedin: string
+    github: string
+  }
+}
+```
+
+#### Current Data Example (`site-content.ts`)
+```typescript
+// getGlobalConfig()
+{
+  ownerName: "Dylan Tettarasar",
+  phone: "+33 6 51 21 48 06",
+  venue: "Rambouillet, France",
+  website: "https://dylan-tettarasar.dev",
+  availability: { fr: "Disponible immédiatement", en: "Available immediately" },
+  transport: {
+    fr: "Permis B, véhicule personnel - Métros/RER : Paris & IDF",
+    en: "Driving license B, personal vehicle - Metro/RER : Paris & IDF"
+  }
+}
+
+// getHeroData('fr')
+{
+  img: "/img/profile_pic_square.jpg",
+  imgAlt: "Photo de Dylan Tettarasar",
+  title: "Hello World! Je suis Dylan",
+  subtitle: "Product Owner / Chef de Projet",
+  specialty: "Web, CRM & Plateformes Digitales",
+  links: {
+    email: "mailto:dtettarasar@gmail.com",
+    linkedin: "https://www.linkedin.com/in/dylan-tettarasar-a89a0865/",
+    github: "https://github.com/dtettarasar"
+  }
+}
+```
+
+---
+
+### 2.2 Profile / Intro Texts
+
+**Current Sources:** `getIntroText(locale)`, `getResumeIntroText(locale)`, `getResumePrintProfileText(locale)` in `site-content.ts`  
+**API Endpoints:** `GET /api/intro-text?locale=fr|en`, `GET /api/resume-intro-text?locale=fr|en`, `GET /api/resume-print-profile?locale=fr|en`  
+**Stores:** `useIntroStore`, `useResumeIntroStore`, `useResumePrintProfileStore`  
+**Status:** ✅ Implemented
+
+#### Current TypeScript Contracts
+```typescript
+// Home intro & Resume intro
+type IntroParagraphs = string[] // Localized HTML-enabled paragraphs
+
+// Print CV profile summary
+type PrintProfileSummary = string // Single concise localized summary string
+```
+
+#### Future MongoDB Schema (Optional — `profiles` collection)
+```typescript
+interface ProfileDocument {
   _id: ObjectId
-  name: string                          // "Dylan Tettarasar"
-  title: string                         // "Technical Product Owner & Full-Stack Developer"
-  bioShort: string                      // < 160 chars for SEO
-  bioLong: string[]                     // Array of paragraphs with HTML support
-  avatar: string                        // URL to avatar image
-  email: string                         // Contact email
-  location: string                      // "Paris, France"
+  ownerName: string
+  title: LocalizedConfigText
+  specialty: LocalizedConfigText
+  introText: { fr: string[]; en: string[] }
+  resumeIntroText: { fr: string[]; en: string[] }
+  resumePrintProfileText: LocalizedConfigText
+  avatar: string
   contact: {
     email: string
     phone?: string
+    venue?: string
     website?: string
     linkedin?: string
     github?: string
-    twitter?: string
   }
+  availability: LocalizedConfigText
+  transport: LocalizedConfigText
   createdAt: Date
   updatedAt: Date
 }
 ```
 
-#### Current Data (site-content.ts reference)
-```javascript
-{
-  name: "Dylan Tettarasar",
-  title: "Technical Product Owner & Full-Stack Developer",
-  bioShort: "Technical PO with 7+ years bridging product strategy and development at scale",
-  bioLong: getIntroText(), // From site-content.ts
+---
+
+### 2.3 Language Entity
+
+**Current Source:** `getLanguageContent(locale)` in `site-content.ts`  
+**API Endpoint:** `GET /api/lang-content?locale=fr|en`  
+**Store:** `useLanguageContentStore` (`stores/languageContentStore.ts`)  
+**Status:** ✅ Implemented (digital + print projection)
+
+#### Current TypeScript Contracts
+```typescript
+// Digital resume item
+export interface LanguageItem {
+  name: string
+  level: string
+  img: string
+}
+
+// Print CV projection (via getPrintLanguages(locale))
+export interface PrintLanguageItem {
+  name: string
+  level: string
 }
 ```
 
-#### Validation Rules
-- `name`: Required, 2-100 chars
-- `email`: Valid RFC 5322 format
-- `bioShort`: Max 160 chars (SEO meta description)
-- `bioLong`: Array of 3-5 paragraphs max
+#### Current Data Example (`getLanguageContent('en')`)
+```typescript
+[
+  { name: "French", level: "Native Language", img: "/img/language/france-croissant.png" },
+  { name: "English", level: "Business Level", img: "/img/language/uk-afternoon-tea.png" }
+]
+```
 
 ---
 
-### 2.2 Language Entity
+### 2.4 Experience Entity
 
-**Collection:** `languages` (or nested in Profile)  
-**Purpose:** Language proficiency display  
-**Status:** ✅ Fully migrated
+**Current Source:** `getExperiences(locale)` in `site-content.ts`  
+**API Endpoint:** `GET /api/experience?locale=fr|en`  
+**Store:** `useExperienceStore` (`stores/experienceStore.ts`)  
+**Status:** ✅ Implemented (digital + print projection)
 
-#### Schema
+#### Current TypeScript Contracts
 ```typescript
-interface Language {
-  _id?: ObjectId
-  name: string                          // "French", "English"
-  level: string                         // "Native", "Fluent", "Business", "Intermediate"
-  certifications?: string[]             // ["TOEIC 920/990"]
-  imageUrl: string                      // "/img/language/france-croissant.png"
-  createdAt?: Date
-  updatedAt?: Date
+export interface ExperienceItem {
+  companyName: string
+  companyVenue: string
+  jobTitle: string
+  period: string
+  companyLogoSrc: string
+  jobMissions: string[]        // Full HTML-formatted bullets for digital resume
+  jobMissionsShort?: string[]  // Condensed HTML-formatted bullets for A4 print CV
+  displayOnPrint: boolean      // Controls visibility on /resume-print-version
+}
+
+// Print CV projection (via getPrintExperiences(locale))
+// Filters displayOnPrint === true and strips companyLogoSrc
+export interface PrintExperienceItem {
+  companyName: string
+  companyVenue: string
+  jobTitle: string
+  period: string
+  jobMissions: string[]
+  jobMissionsShort?: string[]
+  displayOnPrint: boolean
 }
 ```
 
-#### Current Data (site-content.ts)
-```javascript
-{
-  name: 'French',
-  level: 'Native Language',
-  img: '/img/language/france-croissant.png'
-},
-{
-  name: 'English',
-  level: 'Business Level',
-  img: '/img/language/uk-afternoon-tea.png'
-}
-```
-
-#### Relationships
-- **Profile (1) ──── (Many) Language**
-
----
-
-### 2.3 Experience Entity
-
-**Collection:** `experiences`  
-**Purpose:** Professional work history  
-**Status:** 🟡 Partially migrated
-
-#### Schema
+#### Current Data Example (`getExperiences('fr')`)
 ```typescript
-interface Experience {
-  _id: ObjectId
-  profileId: ObjectId                   // Reference to Profile
-  companyName: string                   // "DII / POLITICO"
-  companyVenue: string                  // "Paris, France"
-  companyLogoUrl: string                // "/img/resume/experiences/company-logo-dii.png"
-  jobTitle: string                      // "Project Manager Web & CRM"
-  description: string                   // Short overview (optional)
-  period: string                        // "Jan 2018 - Dec 2024"
-  startDate: Date                       // 2018-01-01
-  endDate?: Date                        // null if current role
-  isCurrent: boolean                    // true/false
-  missions: Mission[]                   // Array of mission/achievement objects
-  skills: string[]                      // ["Project Management", "React", "DevOps"]
-  achievements?: {
-    metric?: string                     // "Managed 50+ clients"
-    impact?: string                     // "30% performance improvement"
-  }
-  featured: boolean                     // Highlight on portfolio
-  order: number                         // For sorting (1, 2, 3...)
-  createdAt: Date
-  updatedAt: Date
-}
-
-interface Mission {
-  title: string                         // "Web Development & CMS Architecture"
-  description: string                   // HTML-formatted description
-  icon?: string                         // "icon-name" for visual indication
-}
-```
-
-#### Current Data (site-content.ts)
-```javascript
 {
   companyName: "DII / POLITICO",
   companyVenue: "Paris, France",
-  jobTitle: "Project Manager Web & CRM",
-  period: "Jan 2018 - Dec 2024",
+  jobTitle: "Product Owner Web & CRM",
+  period: "Janvier 2018 - Décembre 2024",
   companyLogoSrc: "/img/resume/experiences/company-logo-dii.png",
+  displayOnPrint: true,
   jobMissions: [
-    "<strong>Web Development & CMS Architecture:</strong> Managed a WordPress Multisite network...",
-    "<strong>Salesforce Engineering (LWC):</strong> Developed front-end adjustments...",
-    // ... more missions
+    "<strong>Gestion & Évolution du Parc CMS :</strong> Pilotage global de l’architecture <strong>WordPress Multisite</strong>..."
+  ],
+  jobMissionsShort: [
+    "Pilotage de l'écosystème <strong>WordPress Multisite</strong> pour des conférences grands comptes (Le Figaro, L'Agefi, KPMG...)."
   ]
 }
 ```
 
-#### Validation Rules
-- `companyName`: Required, 2-100 chars
-- `jobTitle`: Required, 3-100 chars
-- `period`: Format "Month Year - Month Year" or "Current"
-- `missions`: At least 1, max 10 missions
-- `startDate/endDate`: Valid ISO dates
-
-#### Relationships
-- **Profile (1) ──── (Many) Experience**
-- **Experience ──── (Many) Skills**
-
----
-
-### 2.4 Skill Entity
-
-**Collection:** `skills` or nested in Profile  
-**Purpose:** Technical & professional competencies  
-**Status:** 🟡 Hardcoded in skill-section.vue
-
-#### Schema
+#### Future MongoDB Schema (Optional — `experiences` collection)
 ```typescript
-interface Skill {
-  _id?: ObjectId
-  profileId: ObjectId                   // Reference to Profile
-  name: string                          // "Vue.js", "Project Management"
-  category: SkillCategory               // enum
-  proficiency: "Expert" | "Advanced" | "Intermediate" | "Beginner"
-  yearsOfExperience: number             // 0-30
-  icon?: string                         // "mdi:vuejs"
-  description?: string                  // 0-200 chars
-  endorsements?: number                 // count
-  order: number                         // For sorting
-  createdAt?: Date
-  updatedAt?: Date
-}
-
-type SkillCategory = 
-  | "Frontend"
-  | "Backend"
-  | "DevOps & Tools"
-  | "CMS & Business Tools"
-  | "Creative Tools"
-  | "Languages & Other"
-```
-
-#### Current Hardcoded Data (skill-section.vue)
-```javascript
-const skillSections = [
-  {
-    title: "Frontend – Main Stack",
-    icon: "mdi:star-four-points",
-    items: [
-      { icon: "mdi:vuejs", label: "Vue.js" },
-      { icon: "lineicons:nuxt", label: "Nuxt.js" },
-      { icon: "mdi:tailwind", label: "Tailwind CSS" }
-    ]
-  },
-  {
-    title: "Web & Integration",
-    items: [
-      { icon: "mdi:language-html5", label: "HTML5" },
-      { icon: "mdi:language-css3", label: "CSS3" },
-      // ...
-    ]
-  },
-  // ... more categories
-]
-```
-
-#### Expected Migrated Structure
-```javascript
-// After migration - returned from API
-[
-  {
-    category: "Frontend",
-    skills: [
-      { name: "Vue.js", proficiency: "Expert", yearsOfExperience: 3, icon: "mdi:vuejs" },
-      { name: "Nuxt.js", proficiency: "Expert", yearsOfExperience: 2, icon: "lineicons:nuxt" },
-      // ...
-    ]
-  },
-  // ...
-]
-```
-
-#### Validation Rules
-- `name`: Required, 2-50 chars
-- `proficiency`: Must be one of enum values
-- `yearsOfExperience`: 0-30
-- `order`: Unique per category
-- Duplicate skills prevented at application level
-
----
-
-### 2.5 Education & Certification Entity
-
-**Collection:** `educations`  
-**Purpose:** Certifications, courses, degrees  
-**Status:** 🟡 Hardcoded in edu-section.vue
-
-#### Schema
-```typescript
-interface Education {
+interface ExperienceDocument {
   _id: ObjectId
-  profileId: ObjectId                   // Reference to Profile
-  type: "Degree" | "Certification" | "Course"
-  title: string                         // "Master's degree - Digital Marketing"
-  issuer: string                        // "INSEEC Business School Paris"
-  issuerLogoUrl: string                 // "/img/resume/educations/diploma-logo-inseec.png"
-  description?: string                  // Additional details
-  year: string | number                 // 2015 or "2014-2015"
-  completionDate: Date                  // 2015-06-30
-  credentialUrl?: string                // Link to certificate
-  credentialId?: string                 // Cert ID if applicable
-  skills: string[]                      // ["Digital Marketing", "SEO", "Analytics"]
-  featured: boolean                     // Show on resume
-  order: number                         // For sorting
+  profileId: ObjectId
+  companyName: string
+  companyVenue: string
+  companyLogoSrc: string
+  displayOnPrint: boolean
+  order: number
+  startDate: Date
+  endDate?: Date
+  translations: {
+    fr: { jobTitle: string; period: string; jobMissions: string[]; jobMissionsShort: string[] }
+    en: { jobTitle: string; period: string; jobMissions: string[]; jobMissionsShort: string[] }
+  }
   createdAt: Date
   updatedAt: Date
 }
 ```
 
-#### Current Hardcoded Data (edu-section.vue)
-```javascript
-const educations = [
-  {
-    educationLogoSrc: "/img/resume/educations/harvard-university-logo-0.png",
-    title: "Introduction to Programming with Python",
-    issuer: "Harvard University",
-    year: "2025",
-    certificationLink: "https://certificates.cs50.io/eed08f81-a764-4e60-b861-87bb616aacff.pdf...",
-  },
-  {
-    educationLogoSrc: "/img/resume/educations/diploma-logo-inseec.png",
-    title: "Master's degree - Digital Marketing",
-    issuer: "INSEEC Business School Paris",
-    year: "2015",
-  },
-  // ... more items
-]
+---
+
+### 2.5 Skill Entity
+
+**Current Source:** `getSkills(locale)` in `site-content.ts`  
+**API Endpoint:** `GET /api/skills?locale=fr|en`  
+**Store:** `useSkillsStore` (`stores/skillsStore.ts`)  
+**Status:** ✅ Implemented (migrated out of `skill-section.vue`, digital + print projection)
+
+#### Current TypeScript Contracts
+```typescript
+export interface SkillItem {
+  icon: string                 // Nuxt Icon identifier (e.g. "mdi:jira", "mdi:vuejs")
+  label: string                // Resolved for active locale
+  displayOnPrint: boolean      // Item-level visibility on print CV
+}
+
+export interface SkillSection {
+  title: string                // Category title resolved for active locale
+  icon: string                 // Category icon
+  displayOnPrint: boolean      // Category-level visibility on print CV
+  items: SkillItem[]
+}
+
+// Print CV projection (via getPrintSkills(locale))
+// Filters sections & items by displayOnPrint === true and drops empty sections
+export interface PrintSkillItem {
+  label: string
+}
+
+export interface PrintSkillSection {
+  title: string
+  items: PrintSkillItem[]
+}
 ```
 
-#### Migration Notes
-- Add `type` field (currently inferred from issuer)
-- Standardize `year` to `completionDate` ISO format
-- Map `certificationLink` → `credentialUrl`
-- Map `educationLogoSrc` → `issuerLogoUrl`
-
-#### Validation Rules
-- `title`: Required, 3-150 chars
-- `issuer`: Required, 2-100 chars
-- `type`: Must be in enum
-- `year/completionDate`: Valid date
-- `credentialUrl`: Valid HTTP/HTTPS URL (optional)
+#### Current Categories (`site-content.ts`)
+1. `Gestion de Projet` / `Project Management` (`displayOnPrint: true`) — Jira, Confluence, Agile / Kanban & Scrum, Functional Specs, Stakeholder Management
+2. `CRM & Plateformes Business` / `CRM & Business Platforms` (`displayOnPrint: true`) — Salesforce, WordPress, Google Analytics, Office Suite (`displayOnPrint: false`)
+3. `SEO & Performance` (`displayOnPrint: false`) — Technical SEO, Core Web Vitals, Accessibility (WCAG)
+4. `Web & Digital` (`displayOnPrint: true`) — HTML5, CSS3, JavaScript, Web APIs, Tailwind CSS, Bootstrap, Vue.js, Nuxt.js
+5. `Outils & Workflow` / `Tools & Workflow` (`displayOnPrint: true`) — Git, Docker, Caddy, GitHub, GitHub Copilot, Claude Code, Vitest
+6. `Backend & Bases de données` / `Backend & Databases` (`displayOnPrint: true`) — Node.js, MongoDB, Python, SQL
+7. `Design` / `Design Tools` (`displayOnPrint: true`) — GIMP, Krita, Figma
 
 ---
 
-### 2.6 Project/Portfolio Entity
+### 2.6 Education & Certification Entity
 
-**Collection:** `projects`  
-**Purpose:** Personal/professional project showcase  
-**Status:** ⏳ Not yet implemented
+**Current Source:** `getEducations(locale)` in `site-content.ts`  
+**API Endpoint:** `GET /api/educations?locale=fr|en`  
+**Store:** `useEducationsStore` (`stores/educationsStore.ts`)  
+**Status:** ✅ Implemented (migrated out of `edu-section.vue`, unified degrees + certifications, digital + print projection)
 
-#### Schema
+#### Current TypeScript Contracts
 ```typescript
-interface Project {
-  _id: ObjectId
-  profileId: ObjectId                   // Reference to Profile
-  title: string                         // "OtisAI: Personal AI Assistant"
-  slug: string                          // "otisai-personal-assistant"
-  category: ProjectCategory             // enum: "Web", "AI", "Design", "Open Source"
-  description: string                   // Short 2-3 sentence description
-  fullDescription: string               // Markdown or HTML for detail page
-  thumbnail: string                     // Image URL (main preview)
-  gallery: string[]                     // Array of project images
-  techStack: string[]                   // ["React", "Node.js", "MongoDB"]
-  role: string                          // "Full Stack Developer", "Product Manager"
-  contributions: string[]               // Specific achievements
-  duration?: {
-    startDate: Date
-    endDate?: Date
-  }
-  links: {
-    live?: string                       // Deployed URL
-    github?: string                     // GitHub repo
-    caseStudy?: string                  // Blog post explaining project
-    demo?: string                       // Demo video URL
-  }
-  metrics?: {
-    users?: number
-    downloads?: number
-    stars?: number
-  }
-  featured: boolean                     // Show on homepage
-  order: number                         // For sorting
-  createdAt: Date
-  updatedAt: Date
+export interface EducationItem {
+  educationLogoSrc: string
+  title: string
+  issuer: string
+  year: string
+  displayOnPrint: boolean
+  certificationLink?: string
+  courseDetails?: string[]     // Kept optional in store type for backward compatibility
 }
 
-type ProjectCategory = "Web" | "AI" | "Design" | "Open Source" | "Research" | "Other"
+// Print CV projection (via getPrintEducations(locale))
+// Unified Education block combining degrees and certifications
+export interface PrintEducationItem {
+  title: string
+  issuer: string
+  year: string
+}
 ```
 
-#### Example Project Data
-```javascript
+#### Current Data Example (`getEducations('fr')`)
+```typescript
 {
-  title: "News Ipsum: AI-Powered News Aggregation",
-  slug: "news-ipsum",
-  category: "Web",
-  description: "Full-stack RSS aggregator with AI-powered categorization and monthly email digest.",
-  techStack: ["Nuxt 3", "Node.js", "MongoDB", "OpenAI API"],
-  role: "Full Stack Developer",
-  contributions: [
-    "Architected end-to-end RSS feed processing pipeline",
-    "Implemented AI categorization with OpenAI API",
-    "Designed and built responsive UI with Nuxt/Vue"
-  ],
-  links: {
-    github: "https://github.com/dtettarasar/news-ipsum",
-    demo: "https://news-ipsum.app"
-  },
-  featured: true
+  educationLogoSrc: "/img/resume/educations/harvard-university-logo-0.png",
+  year: "2025",
+  displayOnPrint: true,
+  certificationLink: "https://certificates.cs50.io/eed08f81-a764-4e60-b861-87bb616aacff.pdf?size=letter",
+  title: "CS50P - Introduction à la Programmation avec Python",
+  issuer: "Université Harvard"
 }
 ```
 
 ---
 
-### 2.7 Contact Message Entity
+### 2.7 Project / Portfolio Entity
 
+**Current Source:** `getProjects(locale)` in `site-content.ts`  
+**API Endpoint:** `GET /api/projects?locale=fr|en`  
+**Store:** `useProjectsStore` (`stores/projectsStore.ts`)  
+**Status:** ✅ Implemented (not included on print CV; linked via portfolio URL in print header)
+
+#### Current TypeScript Contracts
+```typescript
+export interface ProjectLink {
+  label: string
+  url: string
+  icon: string
+}
+
+export interface ProjectItem {
+  title: string
+  img: string
+  icon: string
+  stack: string[]              // Nuxt Icon identifiers
+  video?: string               // Optional demo video URL
+  desc: string[]               // Array of HTML-formatted paragraphs
+  links: ProjectLink[]
+}
+```
+
+#### Current Projects in `site-content.ts`
+1. **Architecture du Portfolio Personnel / Personal Portfolio Architecture** (Nuxt 4, Vue 3, Tailwind, Vitest, Node.js, MongoDB, Docker, Caddy)
+2. **Otis AI – Plateforme SaaS d'I.A. / Otis AI – AI SaaS Platform** (Vue.js, Node.js, MongoDB, Stripe, OpenAI, Vitest)
+3. **AI Art Shield – Protégez votre Art / Protect Your Art** (Python, Harvard CS50P final project)
+4. **Tic Tac Toe I.A. – Maîtrise Algorithmique / Algorithm Mastery** (HTML/CSS/JS, Minimax, Harvard CS50x)
+5. **Plateforme de Conférence d'Affaires / Business Conference Platform** (JS Vanilla, Bootstrap, Harvard CS50x)
+6. **Interface de Documentation Technique / Technical Documentation Interface** (HTML5, CSS3, JS, freeCodeCamp)
+
+---
+
+### 2.8 MongoDB Entities (Active & Planned)
+
+#### `TestMessage` (Active — DB Verification & Tests)
+**File:** `nuxt-app/server/database/models/test-message.ts`  
+**Status:** ✅ Active (used in backend unit & integration test suites)
+
+```typescript
+const TestMessageSchema = new mongoose.Schema({
+  message: { type: String, required: true },
+  createdAt: { type: Date, default: Date.now }
+})
+```
+
+#### `ContactMessage` (Planned — Future Contact Feature)
 **Collection:** `contactMessages`  
-**Purpose:** Contact form submissions tracking  
-**Status:** ⏳ API in progress
+**Purpose:** Contact form submissions tracking when `pages/contact.vue` and `POST /api/contact` are enabled  
+**Status:** 📋 Planned
 
-#### Schema
 ```typescript
 interface ContactMessage {
   _id: ObjectId
-  senderName: string                    // Sender's name (2-100 chars)
-  senderEmail: string                   // Sender's email (RFC 5322)
-  subject: string                       // Message subject (3-200 chars)
-  message: string                       // Main message body (10-5000 chars)
-  status: "new" | "read" | "responded" // Workflow status
+  senderName: string                    // 2-100 chars
+  senderEmail: string                   // RFC 5322 format
+  subject: string                       // 3-200 chars
+  message: string                       // 10-5000 chars
+  status: "new" | "read" | "responded"
   rateLimit?: {
-    senderIp: string                    // For spam prevention
+    senderIp: string
     timestamp: Date
   }
   response?: {
     respondedAt: Date
-    respondedBy?: string                // Admin name (future)
-    responseMessage?: string            // Reply content
+    respondedBy?: string
+    responseMessage?: string
   }
   metadata?: {
     userAgent?: string
     referer?: string
-    visitId?: string
   }
   createdAt: Date
   updatedAt: Date
 }
 ```
 
-#### Validation Rules
-- `senderName`: Required, 2-100 chars, no special chars
-- `senderEmail`: Valid email, checked for existence
-- `subject`: Required, 3-200 chars
-- `message`: Required, 10-5000 chars
-- **Anti-Spam:** Rate limit 5 per IP per hour
-- **Security:** XSS sanitization on all fields
+---
+
+## 3. Data Relationships & Projections
+
+```
+site-content.ts (Single Source of Truth)
+ ├── getGlobalConfig()            ──► /api/config               ──► configStore               ──► NavBar, Print Header
+ ├── getHeroData(locale)          ──► /api/hero                 ──► heroStore                 ──► HeroBig, Print Header
+ ├── getIntroText(locale)         ──► /api/intro-text           ──► introStore                ──► HomeIntro
+ ├── getResumeIntroText(locale)   ──► /api/resume-intro-text    ──► resumeIntroStore          ──► Resume Intro
+ ├── getResumePrintProfileText()  ──► /api/resume-print-profile ──► resumePrintProfileStore   ──► Print Profile
+ ├── getLanguageContent(locale)   ──► /api/lang-content         ──► languageContentStore      ──► Resume + getPrintLanguages()
+ ├── getExperiences(locale)       ──► /api/experience           ──► experienceStore           ──► Resume + getPrintExperiences()
+ ├── getSkills(locale)            ──► /api/skills               ──► skillsStore               ──► Resume + getPrintSkills()
+ ├── getEducations(locale)        ──► /api/educations           ──► educationsStore           ──► Resume + getPrintEducations()
+ └── getProjects(locale)          ──► /api/projects             ──► projectsStore             ──► Portfolio
+
+constants/ui-labels.ts
+ └── { fr, en } static UI dictionaries ──► NavBar, Footer, Home, Resume, Print sections
+
+MongoDB (Mongoose)
+ ├── TestMessage (active: DB connection & integration tests)
+ └── ContactMessage (planned: future POST /api/contact)
+```
+
+### Print Projection Strategy (`/resume-print-version`)
+Print filtering and shaping happen at the **data & store layer**, never inside Vue template markup:
+- `experienceStore.getPrintExperiences(locale)`: filters `displayOnPrint === true`, strips `companyLogoSrc`, exposes `jobMissionsShort`.
+- `skillsStore.getPrintSkills(locale)`: filters categories and items by `displayOnPrint === true`, omits empty categories.
+- `educationsStore.getPrintEducations(locale)`: filters `displayOnPrint === true`, keeps only `{ title, issuer, year }` in a unified degrees + certifications list.
+- `languageContentStore.getPrintLanguages(locale)`: maps `{ name, level }` without digital flag icons.
+- `resumePrintProfileStore.getPrintProfileText(locale)`: provides a compact A4-calibrated profile summary.
 
 ---
 
-## 3. Data Relationships
+## 4. Database Indexes (For Active & Future MongoDB Collections)
 
-### Entity Relationship Diagram
-
-```
-┌─────────────┐
-│   Profile   │ (singleton - 1 per site)
-├─────────────┤
-│ - name      │
-│ - title     │
-│ - bio       │
-├─────────────┤
-│
-├─ (1:M) ────── Languages
-│
-├─ (1:M) ────── Experiences
-│                    │
-│                    └─ (M:M) ──── Skills
-│
-├─ (1:M) ────── Educations
-│
-├─ (1:M) ────── Projects
-│
-└─ (1:M) ────── ContactMessages
-```
-
-### Referential Integrity
-- Experiences reference Profile._id (FK)
-- Languages reference Profile._id (FK)
-- Education references Profile._id (FK)
-- Projects reference Profile._id (FK)
-- **Note:** For MVP, single Profile OK; multi-tenancy would require tenant sharding
-
----
-
-## 4. Enum Types
-
-### SkillCategory
 ```typescript
-type SkillCategory =
-  | "Frontend"              // Vue, React, Angular
-  | "Backend"               // Node, Django, Express
-  | "DevOps & Tools"        // Docker, Git, CI/CD
-  | "CMS & Business"        // WordPress, Salesforce
-  | "Creative"              // Figma, Krita, Blender
-  | "Languages & Other"     // French, English, etc.
-```
+// TestMessages / ContactMessages (when Contact API is implemented)
+db.contactMessages.createIndex({ createdAt: -1 })
+db.contactMessages.createIndex({ status: 1, createdAt: -1 })
+db.contactMessages.createIndex({ senderEmail: 1 })
 
-### ProjectCategory
-```typescript
-type ProjectCategory =
-  | "Web"                   // Web apps, websites
-  | "AI"                    // ML, LLM projects
-  | "Design"                // UI/UX, visual
-  | "Open Source"           // OSS contributions
-  | "Research"              // Experimental
-  | "Other"
-```
-
-### MessageStatus
-```typescript
-type MessageStatus =
-  | "new"                   // Just received
-  | "read"                  // Admin has read
-  | "responded"             // Admin has replied
+// Optional future editorial collections (if migrated from site-content.ts)
+db.experiences.createIndex({ profileId: 1, order: 1 })
+db.skills.createIndex({ profileId: 1, order: 1 })
+db.educations.createIndex({ profileId: 1, year: -1 })
+db.projects.createIndex({ profileId: 1, order: 1 })
 ```
 
 ---
 
-## 5. Database Indexes
+## 5. Data Flow & Evolution Roadmap
 
-### Recommended Indexes
+### Phase 1: Consolidation & Bilingual API/Store Pipeline — ✅ DONE
+All editorial content (previously split between components and `site-content.ts`) is centralized in `nuxt-app/server/database/site-content.ts`, exposed via 10 Nitro `GET /api/*` endpoints with `?locale=fr|en`, and consumed through Pinia `dataByLocale` caches.
 
-```typescript
-// Experiences Collection
-db.experiences.createIndex({ profileId: 1, startDate: -1 })  // For sorting by date
-db.experiences.createIndex({ featured: 1 })                   // For featured filter
+| Domain | Source (`site-content.ts`) | API Route | Pinia Store | Status |
+|--------|---------------------------|-----------|-------------|--------|
+| Global Config | `getGlobalConfig` | `/api/config` | `configStore` (Composition) | ✅ Done |
+| Hero / Identity | `getHeroData` | `/api/hero` | `heroStore` (Composition) | ✅ Done |
+| Home Intro | `getIntroText` | `/api/intro-text` | `introStore` (Options) | ✅ Done |
+| Resume Intro | `getResumeIntroText` | `/api/resume-intro-text` | `resumeIntroStore` (Options) | ✅ Done |
+| Print Profile | `getResumePrintProfileText` | `/api/resume-print-profile` | `resumePrintProfileStore` (Options) | ✅ Done |
+| Languages | `getLanguageContent` | `/api/lang-content` | `languageContentStore` (Options) | ✅ Done |
+| Experiences | `getExperiences` | `/api/experience` | `experienceStore` (Composition) | ✅ Done |
+| Skills | `getSkills` | `/api/skills` | `skillsStore` (Composition) | ✅ Done |
+| Educations | `getEducations` | `/api/educations` | `educationsStore` (Composition) | ✅ Done |
+| Projects | `getProjects` | `/api/projects` | `projectsStore` (Composition) | ✅ Done |
 
-// Skills Collection
-db.skills.createIndex({ profileId: 1, category: 1 })         // For grouping by category
-db.skills.createIndex({ order: 1 })                           // For sorting
+### Phase 2: Dynamic Features in MongoDB — 📋 Planned
+Introduce real persistence where dynamic user input requires it (starting with `ContactMessage` for `/contact`).
 
-// Education Collection
-db.educations.createIndex({ profileId: 1, completionDate: -1 })  // Date sorting
-db.educations.createIndex({ featured: 1 })                    // Featured items
-
-// Projects Collection
-db.projects.createIndex({ profileId: 1, featured: -1 })      // Featured projects first
-db.projects.createIndex({ category: 1 })                      // Category filtering
-db.projects.createIndex({ slug: 1 })                          // URL lookups (unique)
-
-// ContactMessages Collection
-db.contactMessages.createIndex({ createdAt: -1 })            // Recent messages first
-db.contactMessages.createIndex({ status: 1 })                // Status filtering
-db.contactMessages.createIndex({ senderEmail: 1 })           // Email lookups
-db.contactMessages.createIndex({ status: 1, createdAt: -1 }) // Compound: unread then recent
-```
+### Phase 3: Editorial MongoDB Migration & Admin Back-Office — ⏸️ Optional / Deferred
+Moving `site-content.ts` entities into MongoDB collections with a full CRUD back-office remains intentionally deferred. Because this is a personal website, maintaining typed, Git-versioned data in `site-content.ts` provides a better maintenance-to-value ratio while keeping clean API/store boundaries for a future migration if ever needed.
 
 ---
 
-## 6. Data Flow & Current Migration State
+## 6. Data Validation & Sanitization
 
-### Phase 1: Data Consolidation (CURRENT - Q1 2026)
+### Current Content Safeguards
+- Content in `site-content.ts` is author-controlled and TypeScript-checked.
+- HTML strings (`jobMissions`, `jobMissionsShort`, `introText`, `desc`) rendered via `v-html` are safe today because they are static/author-authored; if any field moves to user or database input later, server-side/client-side HTML sanitization (e.g., DOMPurify) is required (tracked in `docs/audit-performance-securite.md`).
 
-**Objective:** Move all hardcoded data to centralized source (site-content.ts)
-
-**Status by Entity:**
-
-| Entity | Current Location | Target | Status | ETA |
-|--------|------------------|--------|--------|-----|
-| Profile | index.vue, intro | site-content.ts | 🟡 Partial | Mar 3 |
-| Languages | site-content.ts | site-content.ts | ✅ Done | - |
-| Experiences | site-content.ts | site-content.ts | ✅ Done | - |
-| **Skills** | **skill-section.vue** | **site-content.ts** | 🟡 TODO | **Mar 5** |
-| **Education** | **edu-section.vue** | **site-content.ts** | 🟡 TODO | **Mar 7** |
-| Projects | *Not started* | site-content.ts | ⏳ Planned | Mar 14 |
-| Messages | ContactForm | API endpoint | 🟡 In Progress | Mar 10 |
-
-### Phase 2: API Integration (Q2 2026)
-
-**Objective:** Create API endpoints that fetch data from site-content.ts
-
-```
-/api/profile       → GET profile data
-/api/experiences   → GET all experiences
-/api/skills        → GET skills grouped by category
-/api/educations    → GET all certifications
-/api/projects      → GET portfolio projects (with filtering)
-```
-
-### Phase 3: MongoDB Persistence (Q2-Q3 2026)
-
-**Objective:** Replace site-content.ts with real MongoDB data
-
-```
-API Endpoints → Mongoose Models → MongoDB Collections
-```
-
-### Phase 4: Admin Dashboard (Q2-Q3 2026)
-
-**Objective:** Admin UI for CRUD operations
-
-```
-Admin Dashboard → API Routes → MongoDB → Site Update
-```
+### Future Contact Form Validation Rules
+- `senderName`: Required, 2–100 chars
+- `senderEmail`: Valid RFC 5322 email
+- `subject`: Required, 3–200 chars
+- `message`: Required, 10–5000 chars
+- **Anti-Spam:** Rate limit per IP + XSS sanitization on all inputs
 
 ---
 
-## 7. Data Validation & Sanitization
+## 7. Actual API Response Examples
 
-### Input Validation Strategy
+All current `GET` content routes return the resolved localized array or object directly (no `{ status, data }` wrapper).
 
-```typescript
-// Example: Experience validation
-const validateExperience = (data: any): Result<Experience> => {
-  // Required fields check
-  if (!data.companyName || !data.jobTitle) {
-    return { error: "Missing required fields" }
+### `GET /api/skills?locale=en`
+```json
+[
+  {
+    "title": "Project Management",
+    "icon": "mdi:clipboard-check",
+    "displayOnPrint": true,
+    "items": [
+      { "icon": "mdi:jira", "label": "Jira", "displayOnPrint": true },
+      { "icon": "bi:kanban-fill", "label": "Agile / Kanban & Scrum", "displayOnPrint": true }
+    ]
   }
-
-  // Type checking
-  if (typeof data.companyName !== 'string') {
-    return { error: "Invalid company name" }
-  }
-
-  // Length validation
-  if (data.companyName.length < 2 || data.companyName.length > 100) {
-    return { error: "Company name must be 2-100 chars" }
-  }
-
-  // Business logic
-  if (data.startDate > data.endDate && data.endDate) {
-    return { error: "End date cannot be before start date" }
-  }
-
-  return { data: validated }
-}
+]
 ```
 
-### Sanitization Rules
+### `GET /api/educations?locale=fr`
+```json
+[
+  {
+    "educationLogoSrc": "/img/resume/educations/harvard-university-logo-0.png",
+    "year": "2025",
+    "displayOnPrint": true,
+    "certificationLink": "https://certificates.cs50.io/eed08f81-a764-4e60-b861-87bb616aacff.pdf?size=letter",
+    "title": "CS50P - Introduction à la Programmation avec Python",
+    "issuer": "Université Harvard"
+  }
+]
+```
 
-| Field Type | Sanitization | Risk |
-|-----------|--------------|------|
-| HTML Content (missions) | DOMPurify / Sanitize | XSS |
-| Email | Verify format + domain check | Invalid email |
-| URLs | Validate protocol + structure | Phishing |
-| Plain Text | Trim + escape special chars | XSS |
-| Numbers | Parse + type check | Injection |
-
----
-
-## 8. Example API Responses
-
-### GET /api/skills
+### `GET /api/config`
 ```json
 {
-  "status": "success",
-  "data": [
-    {
-      "category": "Frontend",
-      "skills": [
-        {
-          "name": "Vue.js",
-          "proficiency": "Expert",
-          "yearsOfExperience": 3,
-          "icon": "mdi:vuejs"
-        }
-      ]
-    },
-    {
-      "category": "Backend",
-      "skills": [...]
-    }
-  ]
-}
-```
-
-### GET /api/educations
-```json
-{
-  "status": "success",
-  "data": [
-    {
-      "id": "507f1f77bcf86cd799439011",
-      "type": "Certification",
-      "title": "Introduction to Programming with Python",
-      "issuer": "Harvard University",
-      "year": "2025",
-      "credentialUrl": "https://certificates.cs50.io/...",
-      "featured": true
-    }
-  ]
+  "ownerName": "Dylan Tettarasar",
+  "phone": "+33 6 51 21 48 06",
+  "venue": "Rambouillet, France",
+  "website": "https://dylan-tettarasar.dev",
+  "availability": {
+    "fr": "Disponible immédiatement",
+    "en": "Available immediately"
+  },
+  "transport": {
+    "fr": "Permis B, véhicule personnel - Métros/RER : Paris & IDF",
+    "en": "Driving license B, personal vehicle - Metro/RER : Paris & IDF"
+  }
 }
 ```
 
 ---
 
-## 9. Change Log
+## 8. Change Log
 
 | Version | Date | Changes | Author |
 |---------|------|---------|--------|
 | 1.0 | 2026-02-28 | Initial data model documentation | Dylan Tettarasar |
+| 2.0 | 2026-11-30 | Updated Current State to reflect full consolidation into `site-content.ts` (Skills, Educations, Projects, Config, Hero, Print projections), i18n FR/EN contracts, actual API payloads, `TestMessage`, and pragmatic rationale for deferring editorial MongoDB/back-office | Dylan Tettarasar |
 
 ---
 
-## 10. Related Documents
-- [PRD.md](PRD.md) - Data requirements from business perspective
+## 9. Related Documents
+- [PRD.md](PRD.md) - Product requirements
 - [ARCHITECTURE.md](ARCHITECTURE.md) - Technical implementation
-- [BACKLOG.md](BACKLOG.md) - Migration tasks
-- Site Content: `nuxt-app/server/database/site-content.ts`
+- [BACKLOG.md](BACKLOG.md) - Implementation roadmap
+- [audit-performance-securite.md](../audit-performance-securite.md) - Security & quality audit
+- Site Content: [`nuxt-app/server/database/site-content.ts`](../../nuxt-app/server/database/site-content.ts)
+- UI Labels: [`nuxt-app/constants/ui-labels.ts`](../../nuxt-app/constants/ui-labels.ts)
