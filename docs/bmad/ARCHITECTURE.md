@@ -1,9 +1,9 @@
 # 🏗️ Architecture Document
 ## Personal Site 25 - System Design & Technical Structure
 
-**Version:** 1.1  
+**Version:** 2.0  
 **Status:** Active Development  
-**Last Updated:** 2026-06-27  
+**Last Updated:** 2026-11-30  
 **Owner:** Dylan Tettarasar
 
 ---
@@ -14,91 +14,86 @@
 
 ```
 ┌───────────────────────────────────────────────────────────────┐
-│                         Internet Users                         │
+│                         Internet Users                        │
 └──────────────────────────────────┬──────────────────────────────┘
                                    │
-                    ┌──────────────┴──────────────┐
-                    │                             │
-            ┌───────▼────────┐         ┌─────────▼──────┐
-            │   CADDY        │         │   CADDY        │
-            │ (Reverse Proxy)│         │   (SSL/TLS)    │
-            └───────┬────────┘         └─────────┬──────┘
-                    │                             │
+                    ┌──────────────▼──────────────┐
+                    │         CADDY 2.8.4         │
+                    │  (Reverse Proxy + SSL/TLS)  │
                     └──────────────┬──────────────┘
                                    │
                     ┌──────────────▼──────────────┐
-                    │      NUXT 3 SERVER         │
-                    │  (Full-Stack Framework)    │
+                    │     NUXT 4 SERVER (Nitro)   │
+                    │    (Full-Stack SSR App)     │
         ┌───────────┼─────────────────────────────┼───────────┐
         │           │                             │           │
-    ┌───▼────┐ ┌───▼────┐              ┌────────▼──┐    ┌───▼──┐
-    │ Pages  │ │ API    │              │   Store   │    │ SSR  │
-    │ (Vue)  │ │Routes  │              │  (Pinia)  │    │Engine│
-    │        │ │/server │              │           │    │      │
-    └────────┘ └───┬────┘              └───────────┘    └──────┘
-                   │
-        ┌──────────▼───────────┐
-        │    MONGODB DRIVER    │
-        │    (Mongoose ODM)    │
-        └──────────┬───────────┘
-                   │
-        ┌──────────▼───────────┐
-        │     MONGODB 8.0      │
-        │    (Data Storage)    │
-        └──────────────────────┘
+    ┌───▼────┐ ┌────▼─────┐                 ┌─────▼───┐  ┌────▼──┐
+    │ Pages  │ │ API      │                 │ Stores  │  │  SSR  │
+    │ (Vue)  │ │ /server  │                 │ (Pinia) │  │ Engine│
+    └───┬────┘ └────┬─────┘                 └─────────┘  └───────┘
+        │           │
+        │     ┌─────┴──────────────────────────┐
+        │     │                                │
+        │  ┌──▼──────────────────┐   ┌─────────▼──────────┐
+        │  │  site-content.ts    │   │  MONGODB DRIVER    │
+        │  │ (Editorial Content) │   │   (Mongoose ODM)   │
+        │  └─────────────────────┘   └─────────┬──────────┘
+        │                                      │
+        │                            ┌─────────▼──────────┐
+        │                            │   MONGODB 8.0.4    │
+        │                            │ (TestMessage / DB) │
+        │                            └────────────────────┘
+        │
+        └─ Isolated route: /resume-print-version (layout: false, A4 CSS Paged Media)
 ```
 
 ### 1.2 Architecture Pattern
-- **Pattern:** Full-Stack Monolith (Backend + Frontend unified)
+- **Pattern:** Full-Stack Monolith (Nuxt 4 frontend + Nitro server API in a unified `nuxt-app/` codebase)
 - **Rendering:** Server-Side Rendering (SSR) + Client-Side Hydration
-- **Data Fetching:** Universal fetch (server + client capable)
-- **State Management:** Pinia stores with auto-persist
+- **Data Fetching:** Universal fetch (`useAsyncData` + `$fetch` with `?locale=fr|en`)
+- **State Management:** Pinia stores with in-memory per-locale caching (`dataByLocale`) and print projection getters
+- **Content Source:** Typed centralized module (`server/database/site-content.ts`) for editorial content + Mongoose/MongoDB wired for dynamic models (`TestMessage` active, `ContactMessage` planned)
 
 ---
 
-## 2. Technology Stack Justification
+## 2. Technology Stack
 
 ### Frontend Layer
 | Technology | Version | Rationale |
 |------------|---------|-----------|
-| **Nuxt 3** | 4.1+ | Full-stack framework, SSR out-of-box, TypeScript support |
-| **Vue 3** | 3.5+ | Reactive component framework, Composition API, smaller bundle than React |
-| **Tailwind CSS** | Latest | Utility-first design, rapid styling, small production bundle |
-| **Pinia** | 3.0+ | Lightweight state management, Vue 3 native, TypeScript-friendly |
-| **@nuxtjs/i18n** | 10.0+ | Locale detection, runtime locale switching, SSR-safe multilingual rendering |
-| **Nuxt Icon** | 2.1+ | Icon library integration, optimized SVG loading |
+| **Nuxt** | `^4.1.3` | Full-stack framework, SSR out-of-the-box, Nitro server routes, TypeScript support |
+| **Vue** | `^3.5.22` | Reactive component framework, Composition API |
+| **Tailwind CSS** | `@nuxtjs/tailwindcss ^6.14.0` | Utility-first styling, small production CSS bundle |
+| **Pinia** | `^3.0.4` (`@pinia/nuxt ^0.11.3`) | Lightweight state management, SSR hydration, TypeScript support |
+| **@nuxtjs/i18n** | `^10.0.6` | Browser locale detection, cookie persistence, SSR-safe FR/EN switching (`no_prefix`) |
+| **Nuxt Icon** | `@nuxt/icon ^2.1.0` | Icon library integration (`css` mode configured in `app.config.ts`) |
 
-**Alternative Considered:**
-- Next.js: Good choice but requires separate server setup
-- Remix: Strong SSR but smaller ecosystem than Nuxt
-
-### Backend Layer
+### Backend & Data Layer
 | Technology | Version | Rationale |
 |------------|---------|-----------|
-| **Node.js** | 18+ | JavaScript runtime, async-first, npm ecosystem |
-| **Nuxt Server API** | 4.1+ | Built-in server routes, same codebase, type-safe |
-| **Mongoose** | 8.19+ | Schema validation, hooks, lite ORM layer over MongoDB |
-| **TypeScript** | Latest | Type safety, IDE support, reduces runtime errors |
-
-### Data Layer
-| Technology | Version | Rationale |
-|------------|---------|-----------|
-| **MongoDB** | 8.0 | Flexible schema, document-based, good for content management |
-| **WiredTiger** | Default | Default storage engine, good performance, compression |
+| **Node.js** | `20` (Docker image) | JavaScript runtime (`node:20` builder, `node:20-slim` prod runner) |
+| **Nuxt Server API (Nitro)** | Built into Nuxt 4 | Co-located REST endpoints (`server/api/*.get.ts`) |
+| **TypeScript** | Strict / Nuxt TS | Shared type contracts between content layer, API, and stores |
+| **site-content.ts** | Internal module | Centralized, Git-versioned bilingual content provider (see [MODEL.md](MODEL.md)) |
+| **MongoDB** | `8.0.4` | NoSQL database running in Docker (`mongo:8.0.4`) |
+| **Mongoose** | `^8.19.3` | Schema modeling and connection management (`initDB` plugin on server startup) |
 
 ### Infrastructure
 | Technology | Version | Rationale |
 |------------|---------|-----------|
-| **Docker** | Latest | Containerization, consistency across environments |
-| **Docker Compose** | 2.x | Multi-container orchestration, simple config |
-| **Caddy** | 2.8+ | Modern reverse proxy, automatic HTTPS/TLS, low overhead |
+| **Docker** | Multi-stage `Dockerfile` | Consistent build and lightweight production image (`.output`) |
+| **Docker Compose** | `docker-compose.yml` + `.dev.yml` | Base production stack + dev override (hot reload + `mongo-express`) |
+| **Makefile** | Root `Makefile` | Standardized commands for dev, prod, tests, and Docker cleanup |
+| **Caddy** | `2.8.4` | Reverse proxy with automatic HTTPS/TLS and HTTP → HTTPS redirection |
 
-### Development & Testing
+### Testing & Quality
 | Technology | Version | Purpose |
 |------------|---------|---------|
-| **Vitest** | 3.2+ | Fast unit testing (Vite-native), Vue 3 support |
-| **Vue Test Utils** | 2.4+ | Vue component testing |
-| **Nuxt Test Utils** | 3.20+ | Nuxt-specific testing utilities |
+| **Vitest** | `^3.2.4` | Multi-project test runner (`backend`, `integration`, `frontend`) |
+| **@nuxt/test-utils** | `^3.20.1` | Nuxt test environment & `mountSuspended` component testing |
+| **@vue/test-utils** | `^2.4.6` | Vue component & store testing |
+| **jsdom / happy-dom** | `^27.0.1` / `^20.0.10` | DOM simulation for frontend unit tests |
+| **@vitest/coverage-v8** | `^3.2.4` | Code coverage reporting (`make test-coverage`) |
 
 ---
 
@@ -109,141 +104,125 @@
 ```
 ┌─────────────────────────────────────────────────────────┐
 │                  PRESENTATION LAYER                     │
-│         (Vue Components, Pages, Layouts)                │
-│  - Hero, About, Experience, Portfolio, Contact          │
-│  - Layout: Navigation, Footer                           │
-│  - Responsive design (mobile-first)                     │
-└────────────────┬────────────────────────────────────────┘
-                 │
-┌────────────────▼────────────────────────────────────────┐
+│  - Pages: /, /resume, /resume-print-version, /portfolio │
+│    (/contact ignored in nuxt.config.ts while WIP)       │
+│  - Components: layout, sections, resume, print-version, │
+│    portfolio, text, other                               │
+│  - Static UI labels: constants/ui-labels.ts             │
+└───────────────────────────┬─────────────────────────────┘
+                            │
+┌───────────────────────────▼─────────────────────────────┐
 │                STATE MANAGEMENT LAYER                   │
-│              (Pinia Stores)                             │
-│  - experienceStore: manage experience data              │
-│  - introStore: manage introduction text                 │
-│  - languageContentStore: manage language skills        │
-│  - Auto-persistence to localStorage                    │
-└────────────────┬────────────────────────────────────────┘
-                 │
-┌────────────────▼────────────────────────────────────────┐
-│              BUSINESS LOGIC LAYER                       │
-│         (Services, Composables, Utils)                  │
-│  - Data fetching logic                                  │
-│  - Data transformation                                  │
-│  - Validation rules                                     │
-│  - Error handling                                       │
-└────────────────┬────────────────────────────────────────┘
-                 │
-┌────────────────▼────────────────────────────────────────┐
-│                 API LAYER                              │
-│          (Nuxt Server API Routes)                       │
-│  - GET /api/experience                                  │
-│  - GET /api/intro-text                                  │
-│  - GET /api/lang-content                                │
-│  - POST /api/contact                                    │
-│  - Request validation, auth checks                     │
-└────────────────┬────────────────────────────────────────┘
-                 │
-┌────────────────▼────────────────────────────────────────┐
-│              DATA ACCESS LAYER                          │
-│         (MongoDB Operations)                            │
-│  - Mongoose models & schemas                            │
-│  - Database queries                                     │
-│  - Connection pooling                                   │
-│  - Transaction handling                                │
-└────────────────┬────────────────────────────────────────┘
-                 │
-┌────────────────▼────────────────────────────────────────┐
-│                DATA LAYER                              │
-│          (MongoDB Database)                             │
-│  - Collections: profiles, experiences, projects        │
-│  - Indexes for query optimization                      │
-│  - Backup & replication strategy                       │
+│                    (Pinia Stores)                       │
+│  Composition API: configStore, heroStore,               │
+│    experienceStore, skillsStore, educationsStore,       │
+│    projectsStore                                        │
+│  Options API (legacy, migration tracked in BACKLOG):    │
+│    introStore, resumeIntroStore,                        │
+│    resumePrintProfileStore, languageContentStore        │
+│  - In-memory caching via dataByLocale[locale]           │
+│  - Print projections (getPrintExperiences, etc.)        │
+└───────────────────────────┬─────────────────────────────┘
+                            │
+┌───────────────────────────▼─────────────────────────────┐
+│                     API LAYER                           │
+│               (Nitro Server Routes)                     │
+│  - GET /api/config                                      │
+│  - GET /api/hero?locale=fr|en                           │
+│  - GET /api/intro-text?locale=fr|en                     │
+│  - GET /api/resume-intro-text?locale=fr|en              │
+│  - GET /api/resume-print-profile?locale=fr|en           │
+│  - GET /api/lang-content?locale=fr|en                   │
+│  - GET /api/experience?locale=fr|en                     │
+│  - GET /api/skills?locale=fr|en                         │
+│  - GET /api/educations?locale=fr|en                     │
+│  - GET /api/projects?locale=fr|en                       │
+│  - Planned: POST /api/contact                           │
+└───────────────────────────┬─────────────────────────────┘
+                            │
+┌───────────────────────────▼─────────────────────────────┐
+│                DATA & PERSISTENCE LAYER                 │
+│  1. server/database/site-content.ts                     │
+│     - Single source of truth for editorial & CV data    │
+│     - Locale resolution (fr/en with 'en' fallback)      │
+│  2. server/database/database.ts + plugins/database.ts   │
+│     - Mongoose connection (30s serverSelectionTimeout)  │
+│     - Active model: TestMessage (for DB/integration     │
+│       tests); planned: ContactMessage                   │
 └─────────────────────────────────────────────────────────┘
 ```
 
 ### 3.2 API Architecture
 
-#### API Design Pattern: RESTful
+#### Implemented Endpoints
+| Endpoint | Method | Purpose | Auth | Current Caching |
+|----------|--------|---------|------|-----------------|
+| `/api/config` | `GET` | Global identity & contact config | None | Pinia state (`configStore.ownerName`) |
+| `/api/hero?locale=fr\|en` | `GET` | Localized hero title, subtitle, links, avatar | None | Pinia `dataByLocale[locale]` |
+| `/api/intro-text?locale=fr\|en` | `GET` | Localized home intro paragraphs | None | Pinia `dataByLocale[locale]` |
+| `/api/resume-intro-text?locale=fr\|en` | `GET` | Localized digital resume intro paragraphs | None | Pinia `dataByLocale[locale]` |
+| `/api/resume-print-profile?locale=fr\|en` | `GET` | Localized compact print CV summary | None | Pinia `dataByLocale[locale]` |
+| `/api/lang-content?locale=fr\|en` | `GET` | Localized language proficiency items | None | Pinia `dataByLocale[locale]` |
+| `/api/experience?locale=fr\|en` | `GET` | Localized work history + print flags | None | Pinia `dataByLocale[locale]` |
+| `/api/skills?locale=fr\|en` | `GET` | Localized skill sections + print flags | None | Pinia `dataByLocale[locale]` |
+| `/api/educations?locale=fr\|en` | `GET` | Localized degrees & certifications + print flags | None | Pinia `dataByLocale[locale]` |
+| `/api/projects?locale=fr\|en` | `GET` | Localized portfolio projects | None | Pinia `dataByLocale[locale]` |
 
-| Endpoint | Method | Purpose | Auth | Cache |
-|----------|--------|---------|------|-------|
-| `/api/intro-text?locale=fr|en` | GET | Fetch localized intro paragraphs | None | 3600s |
-| `/api/experience?locale=fr|en` | GET | Fetch localized work history | None | 3600s |
-| `/api/lang-content?locale=fr|en` | GET | Fetch localized language section | None | 3600s |
-| `/api/skills?locale=fr|en` | GET | Fetch localized skill sections | None | 3600s |
-| `/api/educations?locale=fr|en` | GET | Fetch localized education/certifications | None | 3600s |
-| `/api/projects?locale=fr|en` | GET | Fetch localized portfolio projects | None | 3600s |
-| `/api/hero?locale=fr|en` | GET | Fetch localized hero content | None | 3600s |
-| `/api/contact` | POST | Submit contact form | Rate Limit | None |
-| `/api/contact` | GET | List messages (admin) | JWT | None |
+#### Planned Endpoints
+| Endpoint | Method | Purpose | Auth |
+|----------|--------|---------|------|
+| `/api/contact` | `POST` | Submit contact form (validation, rate limit, DB save, email) | Rate Limit |
 
-#### Request/Response Format
-
-**Success Response (200)**
-```json
-{
-  "status": "success",
-  "data": { ... },
-  "timestamp": "2026-02-28T10:30:00Z"
-}
-```
-
-**Error Response (4xx/5xx)**
-```json
-{
-  "status": "error",
-  "message": "User-friendly error message",
-  "code": "ERROR_CODE",
-  "timestamp": "2026-02-28T10:30:00Z"
-}
-```
+#### Response Format (Current)
+All implemented `GET` endpoints return the resolved localized JSON array or object directly (no `{ status, data, timestamp }` wrapper). See [MODEL.md](MODEL.md#7-actual-api-response-examples) for payload examples.
 
 ### 3.3 Data Flow
 
 #### Server-Side Rendering (SSR) Flow
 ```
-1. User requests page (e.g., /resume)
-2. SSR server receives request
-3. Nuxt i18n resolves active locale (browser detection/cookie/manual switch)
-4. useAsyncData triggers Pinia store fetchData(locale)
-5. API routes fetch localized content from site-content.ts (and future MongoDB layer)
-6. Store caches localized payload in dataByLocale[locale]
-7. HTML sent to browser with initial localized state
-8. Browser hydrates Vue.js component
-9. Subsequent interactions handled client-side
+1. User requests a route (e.g., /resume or /resume-print-version)
+2. Nitro SSR server handles request
+3. @nuxtjs/i18n resolves active locale (cookie i18n_redirected / Accept-Language / manual switch)
+4. Component calls useAsyncData(..., () => store.fetchData(locale.value), { watch: [locale] })
+5. Store checks dataByLocale[locale]; if missing, calls Nitro API route with ?locale=fr|en
+6. API handler delegates to site-content.ts and returns localized payload
+7. Store caches payload in dataByLocale[locale] and returns it explicitly
+8. SSR renders localized HTML and serializes Pinia payload to the client
+9. Client hydrates without duplicate API calls
 ```
 
-#### Client-Side Data Flow
+#### Client-Side Locale Switch Flow
 ```
-1. Component mounts
-2. Locale is read from i18n runtime
-3. Store fetchData(locale) checks locale cache
-4. Missing locale data triggers API call with locale query
-5. Response stored in Pinia dataByLocale[locale]
-6. Component reactivity updates UI
-7. User interacts with component
-8. State updates trigger re-render
+1. User clicks FR | EN in nav-bar.vue or resume-print-version.vue toolbar
+2. setLocale('fr' | 'en') updates reactive i18n locale
+3. useAsyncData watch: [locale] triggers store.fetchData(newLocale)
+4. Store returns cached dataByLocale[newLocale] immediately if already loaded,
+   or fetches /api/*?locale=<newLocale> once and caches it
+5. Computed properties (including print projections & ui-labels.ts) re-render UI reactively
 ```
 
 ### 3.4 Localization Architecture (Implemented)
 
-#### i18n Strategy
-- **Locales:** `fr`, `en`
-- **Routing Strategy:** `no_prefix` (same route path, content switches by runtime locale)
-- **Locale Detection:** Browser language detection + i18n cookie persistence
-- **Manual Switch:** Language selector in navigation (`setLocale('fr'|'en')`)
-
-#### Localized Data Contracts
-- Content providers in `server/database/site-content.ts` accept `locale` and fallback to English when needed
-- API handlers read `locale` from query and delegate locale-aware data retrieval
-- Pinia stores cache localized responses by key: `dataByLocale[locale]`
-- UI labels are centralized in `constants/ui-labels.ts` with `{ fr, en }` structures
+- **Locales:** `fr` (`fr-FR`), `en` (`en-US`), `defaultLocale: 'en'`
+- **Routing Strategy:** `no_prefix` (same URL path, content switches dynamically by runtime locale)
+- **Detection:** `detectBrowserLanguage` with `useCookie: true`, `cookieKey: 'i18n_redirected'`, `redirectOn: 'root'`
+- **Localized Data Contracts:**
+  - `site-content.ts` providers accept `locale` and fallback to `'en'` when needed.
+  - API handlers read `getQuery(event).locale` and default to `'en'`.
+  - Pinia stores cache payloads per locale in `dataByLocale[locale]`.
+  - Static UI copy lives in `constants/ui-labels.ts` (`{ fr, en }` structures).
 
 #### SSR Reliability Contract
-- `useAsyncData` callbacks must return store fetch results explicitly
-- Store fetch methods return `data` on success or `null` on failure
-- Avoid `result ?? true` fallback patterns that can hide real SSR failures
-- This contract prevents duplicated client fetch behavior caused by undefined async returns
+- `useAsyncData` callbacks must explicitly return the store fetch result (`return await store.fetchData(...)`).
+- Store fetch methods return `data` on success or `null` on failure.
+- Avoid `result ?? true` fallbacks that hide SSR fetch errors and cause hydration mismatches / duplicated client fetches.
+
+### 3.5 Printable CV Architecture (`/resume-print-version`)
+
+- **Layout Isolation:** `pages/resume-print-version.vue` sets `definePageMeta({ layout: false })` so the global `nav-bar.vue` and `footer.vue` are excluded.
+- **Screen vs Print Controls:** Includes a `.no-print` toolbar (FR/EN switch + `Print / Save PDF` triggering `window.print()`).
+- **CSS Paged Media:** Uses `@page { size: A4; margin: 8mm; }`, `@media print` grid/flex locks (preserving the 2-column A4 layout regardless of mobile breakpoints), `break-inside: avoid` / `page-break-inside: avoid`, and `print-color-adjust: exact` for dark skill pills and accents.
+- **Store-Level Print Projections:** Filtering and shaping (`displayOnPrint`, `jobMissionsShort`, unified Education block, logo removal) happen in store getters (`getPrintExperiences`, `getPrintSkills`, `getPrintEducations`, `getPrintLanguages`, `getPrintProfileText`) rather than in component templates.
 
 ---
 
@@ -253,390 +232,213 @@
 
 ```
 nuxt-app/
+├── app.vue                                # Root shell (<NuxtLayout>, <NuxtPage>, <NuxtRouteAnnouncer>)
+├── app.config.ts                          # Nuxt Icon CSS layer config
+├── nuxt.config.ts                         # Modules, runtimeConfig, i18n, ignore: ['pages/contact.vue']
+├── tailwind.config.js                     # Tailwind configuration
+├── tsconfig.json                          # TypeScript config
+├── vitest.config.ts                       # Vitest 3-project config (backend, integration, frontend)
+├── Dockerfile                             # Multi-stage Node 20 build -> node:20-slim prod image
+├── assets/css/main.css                    # Global styles
+├── constants/
+│   └── ui-labels.ts                       # Centralized FR/EN static UI dictionaries
+├── layouts/
+│   └── default.vue                        # Default layout (nav-bar + main slot + footer)
+├── pages/
+│   ├── index.vue                          # Home (/)
+│   ├── resume.vue                         # Digital CV (/resume) + CTA to print version
+│   ├── resume-print-version.vue           # Isolated A4 print CV (/resume-print-version)
+│   ├── portfolio.vue                      # Portfolio showcase (/portfolio)
+│   └── contact.vue                        # Contact WIP (ignored in nuxt.config.ts)
 ├── components/
+│   ├── button-link.vue                    # Reusable CTA link button
 │   ├── layout/
-│   │   ├── nav-bar.vue          # Top navigation
-│   │   └── footer.vue            # Footer section
+│   │   ├── nav-bar.vue                    # Sticky navbar + mobile drawer + FR/EN switcher
+│   │   └── footer.vue                     # Copyright, Nuxt badge, icon credits
 │   ├── sections/
-│   │   ├── hero-big.vue          # Large hero section
-│   │   └── hero-small.vue        # Mobile hero section
+│   │   ├── hero-big.vue                   # Full-screen home hero (consumes heroStore)
+│   │   ├── hero-small.vue                 # Sub-page header banner
+│   │   └── home-intro.vue                 # Home intro + CTAs (consumes introStore)
 │   ├── portfolio/
-│   │   ├── ProjectCard.vue       # Single project card
-│   │   └── project-section.vue   # Portfolio grid
+│   │   ├── project-section.vue            # Portfolio list (consumes projectsStore)
+│   │   └── ProjectCard.vue                # Single project card (stack icons, desc, links)
 │   ├── resume/
-│   │   ├── skill-section.vue     # Skills display
-│   │   ├── xp-section.vue        # Experience timeline
-│   │   ├── edu-section.vue       # Education
-│   │   ├── LanguageContent.vue   # Language skills
-│   │   └── skill-content.vue     # Individual skill
+│   │   ├── intro-section.vue              # Digital resume intro (consumes resumeIntroStore)
+│   │   ├── xp-section.vue                 # Experience list (consumes experienceStore)
+│   │   ├── xp-content.vue                 # Single experience entry
+│   │   ├── edu-section.vue                # Education list (consumes educationsStore)
+│   │   ├── edu-content.vue                # Single education/certification entry
+│   │   ├── skill-section.vue              # Skills grid (consumes skillsStore)
+│   │   ├── skill-content.vue              # Single skill badge
+│   │   ├── LanguageContent.vue            # Language cards (consumes languageContentStore)
+│   │   └── print-version/                 # Dedicated A4 print CV components
+│   │       ├── header.vue                 # Identity + contact links (configStore + heroStore)
+│   │       ├── profile-section.vue        # Short summary (resumePrintProfileStore)
+│   │       ├── experience-section.vue     # Print experiences (experienceStore.getPrintExperiences)
+│   │       ├── experience-content.vue     # Single print experience (prefers jobMissionsShort)
+│   │       ├── education-section.vue      # Print education (educationsStore.getPrintEducations)
+│   │       ├── education-content.vue      # Single print education row
+│   │       ├── skills-section.vue         # Print skills pills (skillsStore.getPrintSkills)
+│   │       ├── language-section.vue       # Print languages (languageContentStore.getPrintLanguages)
+│   │       ├── section-title.vue          # Reusable print section heading + divider rule
+│   │       └── icons/                     # Print-safe inline SVG icon components
 │   ├── text/
+│   │   ├── section-title.vue              # Section heading variants
+│   │   ├── SectionTitleAlt.vue
 │   │   └── section-title-lite-white.vue
 │   └── other/
-│       ├── teasing.vue
-│       └── test-mongo-db.vue     # Debug component
-├── pages/
-│   ├── index.vue                 # Home (/)
-│   ├── resume.vue                # Resume (/resume)
-│   ├── portfolio.vue             # Portfolio (/portfolio)
-│   └── contact.vue               # Contact (/contact)
-├── layouts/
-│   └── default.vue               # Main layout wrapper
+│       ├── teasing.vue                    # "Coming Soon" placeholder (used by contact.vue)
+│       └── test-mongo-db.vue              # Legacy DB test component (commented out)
 ├── stores/
-│   ├── experienceStore.ts        # Experience state
-│   ├── introStore.ts             # Intro text state
-│   └── languageContentStore.ts   # Language state
+│   ├── configStore.ts                     # Composition API — GlobalConfig
+│   ├── heroStore.ts                       # Composition API — HeroData
+│   ├── experienceStore.ts                 # Composition API — ExperienceItem + getPrintExperiences
+│   ├── skillsStore.ts                     # Composition API — SkillSection + getPrintSkills
+│   ├── educationsStore.ts                 # Composition API — EducationItem + getPrintEducations
+│   ├── projectsStore.ts                   # Composition API — ProjectItem
+│   ├── introStore.ts                      # Options API — Home intro paragraphs
+│   ├── resumeIntroStore.ts                # Options API — Resume intro paragraphs
+│   ├── resumePrintProfileStore.ts         # Options API — Print profile text
+│   └── languageContentStore.ts            # Options API — LanguageItem + getPrintLanguages
 ├── server/
 │   ├── api/
-│   │   ├── experience.get.ts     # GET /api/experience
-│   │   ├── intro-text.get.ts     # GET /api/intro-text
-│   │   └── lang-content.get.ts   # GET /api/lang-content
+│   │   ├── config.get.ts
+│   │   ├── hero.get.ts
+│   │   ├── intro-text.get.ts
+│   │   ├── resume-intro-text.get.ts
+│   │   ├── resume-print-profile.get.ts
+│   │   ├── lang-content.get.ts
+│   │   ├── experience.get.ts
+│   │   ├── skills.get.ts
+│   │   ├── educations.get.ts
+│   │   └── projects.get.ts
 │   ├── database/
-│   │   ├── database.ts           # MongoDB connection
-│   │   ├── site-content.ts       # Mock data/content
+│   │   ├── database.ts                    # Mongoose initDB/closeDB & production debug guard
+│   │   ├── site-content.ts                # Centralized FR/EN editorial data providers
 │   │   └── models/
-│   │       └── test-message.ts   # Message model
+│   │       └── test-message.ts            # TestMessage Mongoose schema
 │   └── plugins/
-│       └── database.ts           # DB init plugin
-├── app.vue                       # Root component
-├── app.config.ts                 # App-wide config
-├── nuxt.config.ts                # Nuxt configuration
-└── tsconfig.json                 # TypeScript config
+│       └── database.ts                    # Nitro startup plugin initializing MongoDB
+└── tests/
+    ├── unit/backend/                      # database.connection.test.ts, test-message.test.ts
+    ├── integration/backend/               # test-message.integration.test.ts
+    ├── unit/frontend/                     # Store, component & page specs (10 files)
+    └── utils/                             # db-handlers.ts, test-factory.ts
 ```
-
-### 4.2 Component Responsibilities
-
-#### Layout Components
-- **nav-bar.vue:** Navigation menu, logo, links
-- **footer.vue:** Copyright, social links, sitemap
-
-#### Section Components
-- **hero-big.vue:** Large hero section (desktop)
-- **hero-small.vue:** Compact hero (mobile)
-
-#### Feature Components
-- **ProjectCard.vue:** Indivi project display
-- **project-section.vue:** Grid layout for projects
-- **xp-section.vue:** Timeline of experiences
-- **skill-section.vue:** Skills grouped by category
-
-#### Utility Components
-- **section-title-lite-white.vue:** Styled section headers
 
 ---
 
 ## 5. Data Models & Schema
 
-### 5.1 Core Entities
+All TypeScript interfaces, `site-content.ts` contracts, print projections, active Mongoose models (`TestMessage`), and optional future MongoDB schemas are documented in **[MODEL.md](MODEL.md)**.
 
-#### Profile Collection
-```typescript
-interface Profile {
-  _id: ObjectId
-  userId: String
-  introText: String[]           // Array of HTML paragraphs
-  languages: Language[]
-  contact: {
-    email: String
-    phone?: String
-    website?: String
-    social?: {
-      linkedin?: String
-      github?: String
-      twitter?: String
-    }
-  }
-  createdAt: Date
-  updatedAt: Date
-}
-
-interface Language {
-  name: String
-  level: String
-  img: String                   // Image URL
-}
-```
-
-#### Experience Collection
-```typescript
-interface Experience {
-  _id: ObjectId
-  companyName: String
-  companyVenue: String
-  jobTitle: String
-  period: String                // "Jan 2018 - Dec 2024"
-  companyLogoSrc: String        // Static image path
-  jobMissions: String[]         // HTML-formatted
-  startDate: Date
-  endDate?: Date                // Null for current role
-  featured: Boolean
-  createdAt: Date
-  updatedAt: Date
-}
-```
-
-#### Project Collection
-```typescript
-interface Project {
-  _id: ObjectId
-  title: String
-  category: String              // Web, Design, etc.
-  description: String           // Short desc
-  fullDescription: String       // Long desc (Markdown)
-  thumbnail: String             // Image URL
-  techStack: String[]           // ["Vue", "Nuxt"]
-  links: {
-    demo?: String
-    github?: String
-    caseStudy?: String
-  }
-  featured: Boolean
-  createdAt: Date
-  updatedAt: Date
-}
-```
-
-#### ContactMessage Collection
-```typescript
-interface ContactMessage {
-  _id: ObjectId
-  name: String
-  email: String
-  subject: String
-  message: String
-  status: "new" | "read" | "responded"
-  createdAt: Date
-  respondedAt?: Date
-  response?: String
-}
-```
-
-### 5.2 Relationships
-
-```
-Profile (1) ─────── (Many) Language
-     │
-     └─── contains intro & contact info
-
-Experience (Many) ──── visualized on Resume page
-
-Project (Many) ──── displayed in Portfolio
-
-ContactMessage (Many) ──── tracked by admin
-```
+Summary:
+- **Editorial entities** (`GlobalConfig`, `HeroData`, `IntroText`, `ResumeIntroText`, `ResumePrintProfile`, `Language`, `Experience`, `Skill`, `Education`, `Project`) are defined as typed functions in `server/database/site-content.ts` and mirrored by store interfaces in `stores/`.
+- **Database entities**: `TestMessage` (`server/database/models/test-message.ts`) is active for DB connectivity tests; `ContactMessage` is planned for when `/contact` is enabled.
 
 ---
 
-## 6. Security Architecture
+## 6. Security & Quality Architecture
 
-### 6.1 Authentication & Authorization
-- **Current:** No authentication (public portfolio)
-- **Future:** JWT tokens for admin dashboard
+### 6.1 Implemented Safeguards (see [audit-performance-securite.md](../audit-performance-securite.md))
+- **No Sensitive Credential Logging:** Removed `console.log` statements exposing MongoDB user, password, or full URI in `server/plugins/database.ts` and `server/database/database.ts`.
+- **Production Mongoose Debug Disabled:** `mongoose.set('debug', true)` only runs when `NODE_ENV !== 'production'`.
+- **Test Endpoint Removed:** Removed `GET /api/test-mongo` to prevent DB pollution/abuse; DB verification runs exclusively through Vitest suites.
+- **HTTPS/TLS & Network Isolation:** Caddy enforces HTTPS/SSL in production; MongoDB is not exposed on host ports in `docker-compose.yml` (internal Docker network only); secrets live in `.env` (gitignored).
+- **Docker Build Hygiene:** `nuxt-app/.dockerignore` excludes `.env`, `node_modules`, and non-build artifacts.
 
-### 6.2 Input Validation & Sanitization
-```typescript
-// Contact form validation
-- Email: RFC 5322 format
-- Name: Min 2 chars, max 100 chars, no special chars
-- Subject: Max 200 chars
-- Message: Max 5000 chars
-- XSS Protection: Sanitize all inputs on server
-```
-
-### 6.3 Data Protection
-- **HTTPS/TLS:** Enforced by Caddy (automatic)
-- **Environment Variables:** `.env` file with sensitive data (not in git)
-- **Database Access:** Limited to internal Docker network
-- **CORS:** Configured to allow only localhost in dev, domain in prod
-
-### 6.4 Rate Limiting
-```typescript
-// Contact form rate limiting
-- Per IP: Max 5 submissions per hour
-- Global: Max 100 submissions per hour
-- Spam detection: Verify email exists, content length
-```
+### 6.2 Open / Planned Security Measures
+- **XSS Hardening for `v-html`:** Currently safe because HTML strings in `site-content.ts` (`introText`, `jobMissions`, `desc`) are author-controlled; sanitization (e.g., DOMPurify) must be added before accepting DB-editable or user-submitted HTML.
+- **Contact Form (`POST /api/contact`):** Will require server-side input validation, sanitization, and per-IP rate limiting upon implementation.
+- **Authentication (Future):** Not needed while the site is a public portfolio without an admin back-office.
 
 ---
 
-## 7. Performance Architecture
+## 7. Performance & Testing Architecture
 
-### 7.1 Caching Strategy
+### 7.1 Current Performance Characteristics
+- **SSR + Store Caching:** Initial page payload is server-rendered; `useAsyncData` + Pinia `dataByLocale[locale]` avoid redundant fetches on hydration and when switching back to a previously loaded locale.
+- **Code Splitting & Build:** Nuxt/Vite bundles per-route chunks into `.output` during the multi-stage Docker production build.
+- **Planned Optimizations (tracked in [BACKLOG.md](BACKLOG.md)):** Image optimization (`srcset`, WebP, lazy loading), explicit HTTP `Cache-Control` headers on Nitro routes, and mobile Lighthouse / Core Web Vitals tuning.
 
-| Data | Cache Duration | Strategy | Invalidation |
-|------|-----------------|----------|---------------|
-| Experience | 3600s (1hour) | HTTP Cache-Control | Manual or daily refresh |
-| Languages | 3600s | HTTP Cache-Control | Manual or daily refresh |
-| Contact Messages | No cache | Private | Real-time |
-| Static Assets | 86400s (1 day) | Browser + CDN | Version hash |
+### 7.2 Automated Test Architecture (`vitest.config.ts`)
+Vitest runs three isolated test projects inside the dev container via `Makefile`:
+- `backend` (`tests/unit/backend/` — Node environment, mocked Mongoose)
+- `integration` (`tests/integration/backend/` — Node environment, real MongoDB via `tests/utils/db-handlers.ts`)
+- `frontend` (`tests/unit/frontend/` — Nuxt environment with `jsdom` and `@nuxt/test-utils` `mountSuspended`)
 
-### 7.2 Image Optimization
-- Lazy loading for below-the-fold images
-- Responsive images (srcset for different screen sizes)
-- WebP format with fallback
-- Image compression (80% quality)
-- CDN delivery for static assets
-
-### 7.3 Bundle Optimization
-- Code splitting per page
-- Tree-shaking unused exports
-- Minification of JS/CSS
-- Gzip compression on server
-
-### 7.4 Database Optimization
-- Indexes on frequently queried fields
-- Pagination for large collections
-- Connection pooling (Mongoose)
-- Query optimization (select only needed fields)
+Commands: `make test-all`, `make test-frontend`, `make test-backend`, `make test-integration`, `make test-watch`, `make test-coverage` (requires `make dev`).
 
 ---
 
 ## 8. Deployment Architecture
 
-### 8.1 Deployment Topology
+### 8.1 Container Topology (`docker-compose.yml` & `docker-compose.dev.yml`)
 
 ```
-                  ┌─────────────────┐
-                  │   Git Repository │
-                  └────────┬─────────┘
-                           │
-                  (push to main branch)
-                           │
-        ┌──────────────────▼──────────────────┐
-        │    CI/CD Pipeline (GitHub Actions) │
-        ├──────────────────────────────────────┤
-        │ 1. Run tests                         │
-        │ 2. Build Docker image               │
-        │ 3. Push to registry                 │
-        │ 4. Deploy to production             │
-        └──────────────────┬──────────────────┘
-                           │
-                ┌──────────▼───────────┐
-                │   Docker Registry    │
-                │  (Docker Hub/Local)  │
-                └──────────┬───────────┘
-                           │
-              ┌────────────▼────────────┐
-              │  Production Server      │
-              ├────────────────────────┤
-              │ - Docker Compose up    │
-              │ - Caddy SSL/TLS        │
-              │ - Nuxt App Container   │
-              │ - MongoDB Container    │
-              │ - Volume persistence   │
-              └────────────────────────┘
+Production (docker-compose.yml):
+  Internet ─► Caddy (:80/:443, personal-caddy) ─► nuxt-app (:3000, node .output/server/index.mjs)
+                                                        │
+                                                        ▼
+                                                   mongodb (mongo:8.0.4, ./data/personal-db)
+
+Development Override (docker-compose.dev.yml):
+  - nuxt-app mounts ./nuxt-app:/usr/src/app and runs `npm run dev` (Hot Reload)
+  - adds mongo-express on :8081 (Basic Auth from .env)
 ```
 
-### 8.2 Environment Configuration
+### 8.2 Operational Workflows (`Makefile`)
+- **Local dev:** `make dev` / `make dev-down`
+- **Production deploy:** `make prod-nuxt` (fast rebuild of Nuxt app only), `make prod-all` (full stack), `make down`
+- **Maintenance:** `make df`, `make clean`, `make clean-cache`, `make clean-all`
 
-| Env | Server | Database | SSL | Monitoring |
-|-----|--------|----------|-----|-----------|
-| **Dev** | localhost:3000 | local MongoDB | http | Console logs |
-| **Staging** | staging.domain | cloud MongoDB | https | File logs |
-| **Prod** | domain.com | cloud MongoDB | https | Sentry/DataDog |
-
-### 8.3 Scaling Strategy
-- **Currently:** Single Docker host (monolithic)
-- **Future:** Kubernetes cluster with horizontal pod autoscaling
-- **Database:** Sharding by user_id if > 10M documents
+### 8.3 Future Deployment Enhancements (Planned)
+- CI/CD pipeline (GitHub Actions to run `vitest` and automate builds/deploys)
+- Error tracking & privacy-friendly analytics (e.g., Sentry, Plausible)
 
 ---
 
-## 9. Monitoring & Observability
+## 9. Architecture Decision Log (ADL)
 
-### 9.1 Logging Strategy
-```
-Application Logs:
-- Level: info, warn, error, debug
-- Format: JSON for structured logging
-- Transport: console (dev) + file (prod)
-- Retention: 30 days
+### Decision 1: Full-Stack Monolith (Nuxt 4 + Nitro)
+**Chosen:** Unified Nuxt 4 codebase (`nuxt-app/`)  
+**Rationale:** Eliminates separate backend repo/CORS complexity for a personal portfolio while preserving clean API boundaries.
 
-Database Logs:
-- Query logs in dev (debug mode)
-- Slow query threshold: 1000ms
-```
+### Decision 2: SSR with `no_prefix` i18n
+**Chosen:** SSR + `@nuxtjs/i18n` (`strategy: 'no_prefix'`, `dataByLocale` store cache)  
+**Rationale:** Fast first load, SEO-ready rendering, and instant FR/EN switching without duplicating URL routes (prefixed routes / `hreflang` remain an optional future SEO enhancement).
 
-### 9.2 Error Tracking
-- **Dev:** Console errors + network tab
-- **Prod:** Sentry integration (planned)
-- **Mail Alerts:** Critical errors to admin email
+### Decision 3: Centralized `site-content.ts` Ahead of Full MongoDB CMS
+**Chosen:** Typed `site-content.ts` behind `/api/*` routes and Pinia stores; Mongoose/MongoDB kept ready for dynamic models  
+**Rationale:** Pragmatic maintenance for a solo personal site (no back-office overhead), while keeping API/store contracts ready for a future DB migration.
 
-### 9.3 Performance Monitoring
-- Lighthouse CI for every deploy
-- Web Vitals tracking (client-side)
-- API response time metrics
-- Database query performance
+### Decision 4: Pinia Store Pattern (Transitioning to Composition API)
+**Chosen:** Pinia setup stores (`defineStore('name', () => { ... })`)  
+**Rationale:** Better TypeScript inference, cleaner unit testability, and consistent handling of `dataByLocale` and print projection getters. Four legacy stores (`introStore`, `resumeIntroStore`, `resumePrintProfileStore`, `languageContentStore`) remain on Options API and are tracked for refactoring in [BACKLOG.md](BACKLOG.md).
 
----
+### Decision 5: CSS Paged Media for A4 Print CV
+**Chosen:** Native browser print (`@page`, `@media print`, `window.print()`) on an isolated Nuxt route (`layout: false`) instead of server-side PDF generation (Puppeteer/Playwright)  
+**Rationale:** Zero extra runtime dependencies or heavy Chromium containers; controlled single-page A4 density via store-level print projections (`displayOnPrint`, `jobMissionsShort`).
 
-## 10. Extensibility & Future Considerations
-
-### 10.1 Plugin Architecture
-```
-Planned plugins:
-- Analytics (Plausible, Vercel Analytics)
-- Email service (SendGrid, Mailgun)
-- CMS integration (Strapi, Sanity)
-- Payment processing (Stripe)
-- Blog engine (markdown-based)
-```
-
-### 10.2 API Versioning
-```
-Future API versions:
-/api/v1/experience      # Current
-/api/v2/experience      # With additional fields
-/api/v3/experience      # With pagination
-```
-
-### 10.3 Multi-Tenancy
-- Potential to host multiple portfolios
-- Database per tenant or shared with tenant_id
-- Role-based access control (RBAC)
+### Decision 6: Multi-Project Vitest Setup
+**Chosen:** 3 Vitest projects (`backend`, `integration`, `frontend`) executed via `Makefile`  
+**Rationale:** Separates fast mocked unit tests (Node & Nuxt `jsdom`) from real-DB MongoDB integration tests.
 
 ---
 
-## 11. Architecture Decision Log (ADL)
-
-### Decision 1: Monolithic vs. Microservices
-**Chosen:** Monolithic  
-**Rationale:** Single-page portfolio doesn't need service separation; easier to deploy and maintain for solo project.
-
-### Decision 2: SSR vs. Static Generated
-**Chosen:** SSR (with future static export option)  
-**Rationale:** Dynamic data fetching + SEO benefits; can generate static files for performance.
-
-### Decision 3: MongoDB vs. SQL DB
-**Chosen:** MongoDB (NoSQL)  
-**Rationale:** Flexible schema for content management; easier to extend without migrations.
-
-### Decision 4: Pinia vs. Vuex
-**Chosen:** Pinia  
-**Rationale:** Lighter, better TypeScript support, simpler API than Vuex; better for small apps.
-
----
-
-## 12. Diagram References
-
-- System diagram: Section 3.1
-- Layered architecture: Section 3.1
-- Data relationships: Section 5.2
-- Deployment topology: Section 8.1
-
----
-
-## 13. Change Log
+## 10. Change Log
 
 | Version | Date | Changes | Author |
 |---------|------|---------|--------|
 | 1.0 | 2026-02-28 | Initial architecture documentation | Dylan Tettarasar |
 | 1.1 | 2026-06-27 | Added implemented i18n architecture, localized SSR/data-flow, and updated API contracts | Dylan Tettarasar |
+| 2.0 | 2026-11-30 | Full alignment with Nuxt 4 codebase and MODEL.md v2.0: updated directory tree, all 10 API routes & Pinia stores, Print CV (`/resume-print-version`) architecture, actual JSON response contract, Vitest 3-project setup, implemented security audit items, Docker/Makefile topology, and ADL | Dylan Tettarasar |
 
 ---
 
-## 14. Appendix: Related Documents
+## 11. Related Documents
 - [PRD.md](PRD.md) - Product requirements
+- [MODEL.md](MODEL.md) - Data models & domain contracts
 - [BACKLOG.md](BACKLOG.md) - Development tasks
+- [audit-performance-securite.md](../audit-performance-securite.md) - Security & quality tracking
 - [Main README](../../README.md) - Setup guide
-- Nuxt Docs: https://nuxt.com
-- Vue Docs: https://vuejs.org
