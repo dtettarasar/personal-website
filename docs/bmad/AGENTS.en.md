@@ -96,7 +96,15 @@
 - Write Vitest unit tests for a Vue component
 - Write integration tests for a Pinia store or API route
 - Verify that all acceptance criteria are covered by tests
-- Analyze `make test` results and identify failures
+- Analyze `make test-all` results and identify failures
+
+**Available test commands** *(via [`Makefile`](../../Makefile), requires the dev stack running with `make dev`)*:
+- `make test-all`: runs the full Vitest suite (`backend`, `integration`, `frontend`)
+- `make test-frontend`: frontend Vue / Nuxt unit tests (`tests/unit/frontend/`)
+- `make test-backend`: isolated backend unit tests with mocks (`tests/unit/backend/`)
+- `make test-integration`: integration tests against a real MongoDB instance (`tests/integration/backend/`)
+- `make test-watch`: runs tests in watch mode
+- `make test-coverage`: generates the code coverage report
 
 ---
 
@@ -137,7 +145,7 @@
 
 **When to use**: When you want to practice coding yourself rather than delegating implementation to an agent.
 
-**How to activate**: Explicitly say "switch to AI Mentor mode" at the start of a session. Agent behavior then follows the prompt in [`AI-Mentor-Prompt.md`](./AI-Mentor-Prompt.md).
+**How to activate**: Explicitly say "switch to AI Mentor mode" at the start of a session. Agent behavior then follows the prompt in [`AI-Mentor-Prompt.en.md`](./AI-Mentor-Prompt.en.md).
 
 **Core principles**:
 - Socratic method: questions instead of direct answers
@@ -153,7 +161,7 @@
 
 **Analogy**: This is the shift from autopilot to manual flight. The plane (project) moves in both modes, but in one case you pilot and learn, while in the other the agent pilots and you supervise.
 
-**Reference**: See [`AI-Mentor-Prompt.md`](./AI-Mentor-Prompt.md) for the full prompt and educational background (Harvard PS2 Pal study, 2025).
+**Reference**: See [`AI-Mentor-Prompt.en.md`](./AI-Mentor-Prompt.en.md) for the full prompt and educational background (Harvard PS2 Pal study, 2025).
 
 ---
 
@@ -169,4 +177,4 @@
 | QA | Execution | Autopilot | `BACKLOG.md`, existing tests |
 | Scrum Master | Orchestration | Autopilot | `BACKLOG.md` |
 | Orchestrator | Orchestration | Autopilot | All |
-| **AI Mentor** | **Learning** | **Manual** | `AI-Mentor-Prompt.md` |
+| **AI Mentor** | **Learning** | **Manual** | [`AI-Mentor-Prompt.en.md`](./AI-Mentor-Prompt.en.md) |

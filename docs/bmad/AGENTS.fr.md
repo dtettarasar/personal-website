@@ -96,7 +96,15 @@
 - Écrire les tests unitaires Vitest pour un composant Vue
 - Écrire les tests d'intégration pour un store Pinia ou une route API
 - Vérifier que tous les critères d'acceptance d'une US sont couverts par des tests
-- Analyser les résultats de `make test` et identifier les échecs
+- Analyser les résultats de `make test-all` et identifier les échecs
+
+**Commandes de test disponibles** *(via [`Makefile`](../../Makefile), nécessite la stack dev lancée avec `make dev`)* :
+- `make test-all` : exécute toute la suite Vitest (`backend`, `integration`, `frontend`)
+- `make test-frontend` : tests unitaires frontend Vue / Nuxt (`tests/unit/frontend/`)
+- `make test-backend` : tests unitaires backend isolés avec mocks (`tests/unit/backend/`)
+- `make test-integration` : tests d'intégration avec MongoDB réelle (`tests/integration/backend/`)
+- `make test-watch` : exécute les tests en mode watch
+- `make test-coverage` : génère le rapport de couverture de code
 
 ---
 
@@ -137,7 +145,7 @@
 
 **Quand l'utiliser** : Quand tu veux pratiquer le code toi-même plutôt que de laisser l'agent l'écrire. Idéal pour consolider les apprentissages sur un concept ou une technologie du stack.
 
-**Comment l'activer** : Dire explicitement "mets-toi en mode AI Mentor" en début de session. Le comportement de l'agent bascule alors selon le prompt défini dans [`AI-Mentor-Prompt.md`](./AI-Mentor-Prompt.md).
+**Comment l'activer** : Dire explicitement "mets-toi en mode AI Mentor" en début de session. Le comportement de l'agent bascule alors selon le prompt défini dans [`AI-Mentor-Prompt.fr.md`](./AI-Mentor-Prompt.fr.md).
 
 **Principes clés** :
 - Méthode socratique : questions plutôt que réponses
@@ -153,7 +161,7 @@
 
 **Analogie** : C'est le passage du pilotage automatique au pilotage manuel. L'avion (le projet) avance dans les deux cas — mais dans un cas tu pilotes toi-même et tu apprends à voler, dans l'autre l'agent pilote pendant que tu supervises.
 
-**Référence** : Voir [`AI-Mentor-Prompt.md`](./AI-Mentor-Prompt.md) pour le prompt complet et la science pédagogique derrière cette approche (étude Harvard PS2 Pal, 2025).
+**Référence** : Voir [`AI-Mentor-Prompt.fr.md`](./AI-Mentor-Prompt.fr.md) pour le prompt complet et la science pédagogique derrière cette approche (étude Harvard PS2 Pal, 2025).
 
 ---
 
@@ -169,4 +177,4 @@
 | QA | Exécution | Automatique | `BACKLOG.md`, tests existants |
 | Scrum Master | Orchestration | Automatique | `BACKLOG.md` |
 | Orchestrator | Orchestration | Automatique | Tous |
-| **AI Mentor** | **Pédagogique** | **Manuel** | `AI-Mentor-Prompt.md` |
+| **AI Mentor** | **Pédagogique** | **Manuel** | [`AI-Mentor-Prompt.fr.md`](./AI-Mentor-Prompt.fr.md) |
