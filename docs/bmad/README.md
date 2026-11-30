@@ -24,7 +24,7 @@ Defines the *why* and *what* of the project:
 ---
 
 ### **M - Model** 🗂️
-**File:** `MODEL.md` (to be created)
+**File:** [MODEL.md](MODEL.md)
 
 Defines the *data structure* and *domain logic*:
 - Data models and schemas
