@@ -1,9 +1,9 @@
 # 🛠️ Development Backlog & Roadmap
 ## Personal Site 25 - Implementation Plan
 
-**Version:** 1.16  
+**Version:** 1.17  
 **Status:** Active Development  
-**Last Updated:** 2026-07-08  
+**Last Updated:** 2026-11-30  
 **Owner:** Dylan Tettarasar
 
 ---
@@ -34,7 +34,7 @@ The backlog is a prioritized list of work items organized by:
 
 ### 2.1 Active Sprint Items
 
-#### Story: Implement Contact Form (🟡 In Progress)
+#### US-01 — Implement Contact Form (🟡 In Progress)
 **Priority:** High  
 **Points:** 13  
 **Sprint Goal:** Allow visitors to send messages
@@ -76,7 +76,7 @@ The backlog is a prioritized list of work items organized by:
 
 ---
 
-#### Story: Database Connection Optimization (🟡 In Progress)
+#### US-02 — Database Connection Optimization (🟡 In Progress)
 **Priority:** Medium  
 **Points:** 8  
 **Sprint Goal:** Reduce database query time and connection overhead
@@ -108,7 +108,7 @@ The backlog is a prioritized list of work items organized by:
 
 ---
 
-#### Story: Data Migration: Skills, Education & Projects (🟢 Done)
+#### US-03 — Data Migration: Skills, Education & Projects (🟢 Done)
 **Priority:** High  
 **Points:** 11  
 **Sprint Goal:** Migrate hardcoded skills, education and projects data to centralized site-content.ts
@@ -150,7 +150,7 @@ The backlog is a prioritized list of work items organized by:
 
 ---
 
-#### Story: Bilingual Content Delivery with i18n (🟢 Done)
+#### US-04 — Bilingual Content Delivery with i18n (🟢 Done)
 **Priority:** High  
 **Points:** 20  
 **Sprint Goal:** Deliver FR/EN content end-to-end across UI labels, API payloads, and store-driven SSR rendering
@@ -181,7 +181,7 @@ The backlog is a prioritized list of work items organized by:
 
 ---
 
-#### Story: Content Repositioning: Product Owner Profile (� In Progress)
+#### US-05 — Content Repositioning: Product Owner Profile (🟡 In Progress)
 **Priority:** High  
 **Points:** 8  
 **Sprint Goal:** Reposition profile narrative towards "Technical Product Owner & Full-Stack Developer" target role
@@ -236,7 +236,7 @@ The backlog is a prioritized list of work items organized by:
 
 ---
 
-#### Story: Mobile Optimization (🔴 Not Started)
+#### US-06 — Mobile Optimization (🔴 Not Started)
 **Priority:** Medium  
 **Points:** 13  
 **Sprint Goal:** Ensure perfect responsive experience on all devices
@@ -317,7 +317,7 @@ For data architecture, the print feature should follow the same proven flow used
 }
 ```
 
-#### User Story 1: Create Print-Dedicated Route
+#### US-08 — Create Print-Dedicated Route
 **Status:** 🟣 Ready for Production  
 **Priority:** High  
 **Points:** 3
@@ -339,7 +339,7 @@ As a candidate, I want a dedicated print CV route so that I can open a version s
 
 ---
 
-#### User Story 2: Build A4 Print Layout System
+#### US-09 — Build A4 Print Layout System
 **Status:** 🟣 Ready for Production  
 **Priority:** High  
 **Points:** 8
@@ -370,7 +370,7 @@ As a recruiter/candidate, I want a clean A4 layout with proper print rules so th
 
 ---
 
-#### User Story 3: Reuse Existing Resume Data in Print Page
+#### US-10 — Reuse Existing Resume Data in Print Page
 **Status:** 🟣 Ready for Production  
 **Priority:** High  
 **Points:** 5
@@ -443,7 +443,7 @@ Each sub-story should follow the same cycle:
 
 ---
 
-#### User Story 4: Add Entry Point from Main Resume Page
+#### US-11 — Add Entry Point from Main Resume Page
 **Status:** 🟣 Ready for Production  
 **Priority:** Medium  
 **Points:** 3
@@ -463,7 +463,7 @@ As a user, I want a visible action on the resume page so that I can quickly open
 
 ---
 
-#### User Story 5: Trigger Browser Print/Download Flow
+#### US-12 — Trigger Browser Print/Download Flow
 **Status:** 🟣 Ready for Production  
 **Priority:** High  
 **Points:** 5
@@ -486,7 +486,7 @@ As a candidate, I want to trigger browser print from the print page so that I ca
 
 ---
 
-#### User Story 6: Print QA & Cross-Browser Validation (Post-Deployment Follow-up)
+#### US-13 — Print QA & Cross-Browser Validation (Post-Deployment Follow-up)
 **Status:** 🟡 In Progress  
 **Priority:** Medium  
 **Points:** 5
@@ -593,7 +593,7 @@ Use this checklist to validate the print CV end to end before moving any story f
 
 ---
 
-#### User Story 7: Optimize Print Page Structure (Tailwind + Components)
+#### US-14 — Optimize Print Page Structure (Tailwind + Components)
 **Status:** 🟣 Ready for Production  
 **Priority:** Medium  
 **Points:** 5
@@ -625,7 +625,7 @@ As a maintainer, I want the print CV page to be refactored from prototype-style 
 
 ---
 
-#### Story: Migrate Identity & Profile Content to site-content.ts (🔴 Not Started)
+#### US-07 — Migrate Identity & Profile Content to site-content.ts (🔴 Not Started)
 **Priority:** Medium  
 **Points:** 5  
 **Sprint Goal:** Centralize remaining hardcoded identity content from components to server-side data
@@ -662,7 +662,7 @@ As a maintainer, I want the print CV page to be refactored from prototype-style 
 
 ---
 
-### 2.2 Sprint Metrics
+### 2.3 Sprint Metrics
 | Metric | Target | Actual |
 |--------|--------|--------|
 | Velocity | 20 pts | 28 pts (carry-over) |
@@ -707,7 +707,7 @@ As a maintainer, I want the print CV page to be refactored from prototype-style 
 
 **Rationale:** Admin dashboard is complex and not needed until data moves to MongoDB. Earlier phases ensure data is clean and well-structured before building admin interfaces.
 
-#### User Story: Admin Authentication
+#### US-15 — Admin Authentication
 **Status:** 🔴 Not Started  
 **Points:** 21
 
@@ -725,7 +725,7 @@ As a maintainer, I want the print CV page to be refactored from prototype-style 
 
 ---
 
-#### User Story: Profile Management UI
+#### US-16 — Profile Management UI
 **Status:** 🔴 Not Started  
 **Points:** 20
 
@@ -744,7 +744,7 @@ As a maintainer, I want the print CV page to be refactored from prototype-style 
 
 ---
 
-#### User Story: Experience Management UI
+#### US-17 — Experience Management UI
 **Status:** 🔴 Not Started  
 **Points:** 18
 
@@ -763,7 +763,7 @@ As a maintainer, I want the print CV page to be refactored from prototype-style 
 
 ---
 
-#### User Story: Project Management UI
+#### US-18 — Project Management UI
 **Status:** 🔴 Not Started  
 **Points:** 21
 
@@ -787,7 +787,7 @@ As a maintainer, I want the print CV page to be refactored from prototype-style 
 **Complexity:** Medium  
 **Estimated Points:** 55
 
-#### User Story: Markdown Blog Editor
+#### US-19 — Markdown Blog Editor
 **Status:** 🔴 Not Started  
 **Points:** 25
 
@@ -806,7 +806,7 @@ As a maintainer, I want the print CV page to be refactored from prototype-style 
 
 ---
 
-#### User Story: Blog Listing & Reading
+#### US-20 — Blog Listing & Reading
 **Status:** 🔴 Not Started  
 **Points:** 15
 
@@ -825,7 +825,7 @@ As a maintainer, I want the print CV page to be refactored from prototype-style 
 
 ---
 
-#### User Story: Comments & Discussion
+#### US-21 — Comments & Discussion
 **Status:** 🔴 Not Started  
 **Points:** 15
 
@@ -849,7 +849,7 @@ As a maintainer, I want the print CV page to be refactored from prototype-style 
 **Complexity:** Medium  
 **Estimated Points:** 34
 
-#### User Story: Visitor Analytics
+#### US-22 — Visitor Analytics
 **Status:** 🔴 Not Started  
 **Points:** 15
 
@@ -868,7 +868,7 @@ As a maintainer, I want the print CV page to be refactored from prototype-style 
 
 ---
 
-#### User Story: Search Engine Optimization
+#### US-23 — Search Engine Optimization
 **Status:** 🔴 Not Started  
 **Points:** 10
 
@@ -888,7 +888,7 @@ As a maintainer, I want the print CV page to be refactored from prototype-style 
 
 ---
 
-#### User Story: Performance Monitoring
+#### US-24 — Performance Monitoring
 **Status:** 🔴 Not Started  
 **Points:** 9
 
@@ -908,18 +908,21 @@ As a maintainer, I want the print CV page to be refactored from prototype-style 
 ---
 
 ### Epic 5: Code Quality & Architecture (Planned Q1-Q2 2026)
-**Status:** � In Progress  
+
+> [!NOTE]
+> Epic 4 is intentionally absent from this backlog. It may be introduced in a future planning cycle if a new theme of work emerges. Epic numbering should not be renumbered retroactively — IDs are immutable.
+**Status:** 🟡 In Progress  
 **Complexity:** Medium  
 **Estimated Points:** 55
 
 ⚠️ **IMPORTANT NOTE:** This epic focuses on improving code quality, architecture patterns, and maintainability. These improvements enable cleaner future development, better team collaboration, and reduced technical debt.
 
-#### User Story: Refactor Stores to Composition API (🔴 Not Started)
+#### US-25 — Refactor Stores to Composition API (🔴 Not Started)
 **Priority:** Medium  
 **Points:** 13  
 **Sprint Goal:** Migrate existing state management from Options API to modern Composition API pattern
 
-**Context:** Current stores (`experienceStore`, `introStore`, `languageContentStore`) use Options API pattern. New stores (`skillsStore`, `educationsStore`) have been created using Composition API. For consistency, code quality, and future-proofing, all existing stores should be migrated to Composition API.
+**Context:** Current stores (`introStore`, `resumeIntroStore`, `resumePrintProfileStore`, `languageContentStore`) still use Options API pattern. All other stores (`configStore`, `heroStore`, `experienceStore`, `skillsStore`, `educationsStore`, `projectsStore`) have been migrated to Composition API. For consistency, code quality, and future-proofing, the remaining 4 stores should be migrated to Composition API.
 
 **Why This Matters:**
 - **Modern Standards:** Composition API is Vue 3 + Nuxt 3 recommended pattern
@@ -933,19 +936,21 @@ As a maintainer, I want the print CV page to be refactored from prototype-style 
 **Tasks:**
 
 - [ ] 🔴 Refactor experienceStore to Composition API (4pts)
-  - Convert `state()` object to `ref()` declarations
-  - Convert `actions` to functions
-  - Convert `getters` to function-based getters
-  - Update Pinia `defineStore` wrapper
-  - Maintain backward compatibility with current components (no component changes needed)
-  - Add error handling following skillsStore/educationsStore pattern
-  - Implement caching (avoid refetch if data already loaded)
+  - ⚠️ Already uses Composition API — verify completeness: check for any remaining Options API patterns, getters quality, and caching implementation; update if needed
 
 - [ ] 🔴 Refactor introStore to Composition API (3pts)
-  - Same conversion process as experienceStore
+  - Same conversion process as remaining stores
   - Ensure intro text arrays loaded once and reused
   - Add proper TypeScript interfaces for intro data
   - Maintain API compatibility with current components
+
+- [ ] 🔴 Refactor resumeIntroStore to Composition API (2pts)
+  - Same conversion process
+  - Ensure locale-aware caching is preserved
+
+- [ ] 🔴 Refactor resumePrintProfileStore to Composition API (2pts)
+  - Same conversion process
+  - Ensure print-specific store getters are maintained
 
 - [ ] 🔴 Refactor languageContentStore to Composition API (3pts)
   - Same conversion process
@@ -963,7 +968,7 @@ As a maintainer, I want the print CV page to be refactored from prototype-style 
   - Performance benchmarks (before/after bundle size)
 
 **Acceptance Criteria:**
-- [ ] All 3 stores (experience, intro, languages) refactored to Composition API
+- [ ] All 4 remaining stores (introStore, resumeIntroStore, resumePrintProfileStore, languageContentStore) refactored to Composition API
 - [ ] Store structure matches skillsStore/educationsStore pattern
 - [ ] Zero breaking changes to component API (components don't need updates)
 - [ ] TypeScript types inferred correctly (minimal type assertions)
@@ -1006,7 +1011,7 @@ export const useExperienceStore = defineStore('experience', () => {
 
 ---
 
-#### User Story: Tests for New Stores & Components (� In Progress)
+#### US-26 — Tests for New Stores & Components (🟡 In Progress)
 **Priority:** High  
 **Points:** 21  
 **Sprint Goal:** Ensure reliability and prevent regressions on newly created stores, API endpoints, and refactored components
@@ -1050,12 +1055,12 @@ export const useExperienceStore = defineStore('experience', () => {
   - ✅ Test error/loading states (3 variants + reset)
 
 - [ ] 🔴 Unit tests: API endpoints (4pts)
-  - Test GET /api/skills returns `{ status: 'success', data: [...], timestamp }`
-  - Test GET /api/educations returns correct format
-  - Test GET /api/projects returns correct format
-  - Verify data structure matches TypeScript interfaces
+  - Test GET /api/skills returns array of skill sections directly
+  - Test GET /api/educations returns array of education items directly
+  - Test GET /api/projects returns array of project items directly
+  - Verify data structure matches TypeScript interfaces (no envelope wrapper)
   - Test error responses (simulate site-content.ts failure)
-  - Validate response timestamps
+  - Test locale query parameter behavior (FR/EN)
 
 - [ ] 🔴 Integration tests: skill-section.vue (3pts)
   - Test component renders all skill sections from store
@@ -1140,7 +1145,7 @@ describe('SkillSection', () => {
 **Complexity:** High  
 **Estimated Points:** 89
 
-#### User Story: Dark Mode Theme
+#### US-27 — Dark Mode Theme
 **Status:** 🔴 Not Started  
 **Points:** 8
 
@@ -1158,7 +1163,7 @@ describe('SkillSection', () => {
 
 ---
 
-#### User Story: International SEO Enhancements
+#### US-28 — International SEO Enhancements
 **Status:** 🔴 Not Started  
 **Points:** 8
 
@@ -1174,7 +1179,7 @@ describe('SkillSection', () => {
 
 ---
 
-#### User Story: Resume Download (PDF Export)
+#### US-29 — Resume Download (PDF Export)
 **Status:** 🔴 Not Started  
 **Points:** 12
 
@@ -1193,7 +1198,7 @@ describe('SkillSection', () => {
 
 ---
 
-#### User Story: Email Newsletter
+#### US-30 — Email Newsletter
 **Status:** 🔴 Not Started  
 **Points:** 18
 
@@ -1212,7 +1217,7 @@ describe('SkillSection', () => {
 
 ---
 
-#### User Story: Portfolio Commenting System
+#### US-31 — Portfolio Commenting System
 **Status:** 🔴 Not Started  
 **Points:** 16
 
@@ -1231,7 +1236,7 @@ describe('SkillSection', () => {
 
 ---
 
-#### User Story: E-Commerce Integration (Product Sale)
+#### US-32 — E-Commerce Integration (Product Sale)
 **Status:** 🔴 Not Started  
 **Points:** 15
 
@@ -1504,6 +1509,7 @@ describe('SkillSection', () => {
 | 1.14 | 2026-07-06 | Added Sprint 25.2 end-to-end validation checklist for print CV user stories | Dylan Tettarasar |
 | 1.15 | 2026-07-08 | Added print-related tests (experience/languages stores + resume/resume-print page), and updated Sprint 25.2 statuses before PR/deployment | Dylan Tettarasar |
 | 1.16 | 2026-07-08 | Sprint 25.2 governance pass: moved non-blocking print hardening items to User Story 6 post-deployment follow-up and set US2/US3/US5/US7 to Ready for Production | Dylan Tettarasar |
+| 1.17 | 2026-11-30 | Assigned immutable global IDs US-01 to US-32 to all stories; fixed duplicate section 2.2 (renamed Sprint Metrics to 2.3); fixed corrupted emoji characters; corrected US-25 store list (4 remaining Options API stores); corrected API test format (no envelope wrapper); added Epic 4 absence note | Dylan Tettarasar |
 
 ---
 
