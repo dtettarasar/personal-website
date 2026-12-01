@@ -279,8 +279,34 @@ The backlog is a prioritized list of work items organized by:
 
 ---
 
+#### US-07 — Migrate Identity & Profile Content to site-content.ts (🟢 Done)
+**Priority:** Medium  
+**Points:** 5  
+**Sprint Goal:** Centralize remaining hardcoded identity content from components to server-side data
 
-commentaire : refait un check dans la codebase, mais normalement tout dessus est à jour car ça a été le dernier développement sur lequel on a travaillé
+**Context:** Moved out of Sprint 25.2 (unrelated to Print CV; immutable ID `US-07` preserved). All hero, global config, and resume intro identity/profile content is now centralized in `site-content.ts` and served via Nitro API endpoints and Pinia stores.
+
+**Completed Tasks:**
+- [x] 🟢 Migrate `hero-big.vue` & global identity content to `site-content.ts` (3pts)
+  - Implemented `getHeroData(locale)` in `site-content.ts` (`img`, `imgAlt`, `title`, `subtitle`, `specialty`, `links`) -> `GET /api/hero` -> `heroStore` (Composition API)
+  - Implemented `getGlobalConfig()` in `site-content.ts` (`ownerName`, `phone`, `venue`, `website`, `availability`, `transport`) -> `GET /api/config` -> `configStore` (Composition API)
+  - Updated `hero-big.vue`, `nav-bar.vue`, and `print-version/header.vue` to consume stores with zero hardcoded identity data
+
+- [x] 🟢 Migrate `resume.vue` intro paragraph to `site-content.ts` (2pts)
+  - Implemented `getResumeIntroText(locale)` in `site-content.ts` -> `GET /api/resume-intro-text` -> `resumeIntroStore`
+  - Updated `components/resume/intro-section.vue` (used by `pages/resume.vue`) to consume `resumeIntroStore`
+
+**Acceptance Criteria:**
+- [x] Hero identity data (`title`, `subtitle`, `specialty`, `links`, `img`) no longer hardcoded in `hero-big.vue`
+- [x] Global owner identity/contact data served from `configStore` (`/api/config`)
+- [x] Resume intro paragraph fetched from server via `resumeIntroStore` (`/api/resume-intro-text`)
+- [x] Consistent with existing `site-content.ts` -> API -> store -> component pattern (with FR/EN locale support)
+
+**Notes:**
+- Initially drafted with names `getProfileIdentity()` / `GET /api/profile`; implemented as `getHeroData(locale)` (`/api/hero`) + `getGlobalConfig()` (`/api/config`) and `getResumeIntroText(locale)` (`/api/resume-intro-text`).
+
+---
+
 ### 2.2 Sprint 25.2 - Resume Print (A4)
 **Duration:** TBD (proposed: 1 week)  
 **Goal:** Add a printable CV experience directly in the Nuxt app, with an A4-ready layout for job applications and a simple user flow from Resume page to browser print/download.
@@ -289,25 +315,21 @@ commentaire : refait un check dans la codebase, mais normalement tout dessus est
 **Description (Draft):**
 This sprint introduces a new print-focused CV version inside the personal website. The objective is to avoid external design tools for final CV export by generating a clean A4 document directly from site content. The feature should remain easy to maintain, reuse existing data sources, and provide a smooth candidate workflow: open print version -> print to PDF/download from browser. The visual direction should stay aligned with the site's existing brand language (color palette, iconography, visual hierarchy), while adapting choices to print constraints (readability, available fonts, ink-friendly contrast). The target format is a single-page A4 CV; content must be shaped to fit that constraint rather than spilling onto a second page.
 
-The print layout should include a short profile summary placed above the experience section, inspired by the current resume intro but optimized for the CV print format. This summary can reuse the same structural approach as `getResumeIntroText`, but it may need a dedicated shorter print-only version if the content density requires it.
+The print layout should include a short profile summary placed above the experience section, inspired by the current resume intro but optimized for the CV print format. This summary uses a dedicated shorter print-only provider (`getResumePrintProfileText`).
 
 **Technical Note:**
-The implementation should rely on CSS Paged Media rules (`@media print`, `@page`, `page-break-*`, `break-inside`) rather than an external PDF engine. The main product tradeoff is overflow management: unlike desktop publishing software, HTML/CSS print layouts will not automatically stop content from flowing past the page boundary. To keep the result controlled, the CV model should support print-specific content shaping (for example a shorter summary field like `cvShort` and section visibility flags such as `displayOnPrint`).
+- **CSS Paged Media:** The implementation relies on CSS Paged Media rules (`@media print`, `@page`, `page-break-*`, `break-inside`) rather than an external PDF engine. The main product tradeoff is overflow management: unlike desktop publishing software, HTML/CSS print layouts will not automatically stop content from flowing past the page boundary. To keep the result controlled, the CV model supports print-specific content shaping (for example `getResumePrintProfileText`, `jobMissionsShort`, and section/item `displayOnPrint` flags).
+- **Data Architecture:** The print feature follows the same proven flow used by existing sections: `site-content.ts` -> API route -> Pinia store -> page/component consumption. No print-specific hardcoded data is introduced directly in UI components.
+- **Shared Header Stores vs Dedicated Print Stores:** Because header identity and contact details are shared across both the main site and the print CV, no dedicated `printHeaderStore` was created; `ResumePrintVersionHeader` directly consumes `configStore` (`/api/config` -> `getGlobalConfig()`) and `heroStore` (`/api/hero` -> `getHeroData(locale)`). By contrast, sections requiring print-specific filtering or summaries (`experience`, `education`, `skills`, `languages`, `profile`) expose dedicated Pinia print getters (`getPrint*`).
+- **Vector Icons in PDF Export:** Using `@nuxt/icon` in the print view caused icons to render pixelated in browser-generated PDFs. Print section headers and header contact items therefore use dedicated inline SVG components (`components/resume/print-version/icons/*.vue`) to preserve crisp vector rendering in both print and PDF export.
 
-For data architecture, the print feature should follow the same proven flow used by existing sections: `site-content.ts` -> API route -> Pinia store -> page/component consumption. No print-specific hardcoded data should be introduced directly in UI components.
-
-**Print Header Scope Note (Draft):**
-- Header identity should reuse existing data providers:
-  - `getGlobalConfig()` for owner name
-  - `getHeroData(locale)` for title, email, LinkedIn, and GitHub
-- Print-specific header fields should be modeled explicitly for CV usage:
-  - phone
-  - residence area (prefer generic format, e.g. `Yvelines (IDF)`)
-  - availability text
-  - portfolio label + URL
+**Print Header Scope & Implemented Mapping:**
+- Header identity reuses existing shared data providers:
+  - `getGlobalConfig()` (`configStore`) for `ownerName`, `phone`, `venue`, `website`, `availability`, and `transport`
+  - `getHeroData(locale)` (`heroStore`) for `subtitle`, `specialty`, `links.email`, `links.linkedin`, and `links.github`
 - Given current public CV strategy, these fields are treated as intentionally public for the print route.
 
-**Example Header Payload (FR draft):**
+**Initial Header Payload Draft (FR — later unified into `getGlobalConfig()` + `getHeroData('fr')`):**
 ```ts
 {
   ownerName: "Dylan Tettarasar",
@@ -361,7 +383,7 @@ As a recruiter/candidate, I want a clean A4 layout with proper print rules so th
 - [x] Add page-break controls for major sections
 - [x] Remove non-print UI artifacts (navigation effects, animations, shadows if needed)
 - [x] Align print visual style with existing site branding (colors, spacing rhythm, section headers)
-- [x] Define icon/picto usage rules for print using existing Nuxt Icon set only where it improves readability *(moved to User Story 6 post-deployment follow-up)*
+- [x] Replace `@nuxt/icon` on print route with dedicated inline SVG icon components (`components/resume/print-version/icons/*.vue`) to avoid pixelated PDF icon output and preserve vector crispness *(usage rules / visual QA tracked in US-13)*
 - [x] Add CSS Paged Media guardrails (`break-inside: avoid`, section overflow rules)
 - [x] Prevent mobile responsive breakpoints from applying in print (keep intended two-column A4 grid)
 - [x] Force print grid for header/body layout so PDF keeps left/right column structure
@@ -412,40 +434,40 @@ Each sub-story should follow the same cycle:
 - [x] Confirm unified Education section (degrees + Harvard/freeCodeCamp certifications in the same block)
 - [x] Introduce a print-specific content shape (example: `cvShort`, `displayOnPrint`, shorter bullet sets)
 - [x] Define experience print payload with `companyName`, `companyVenue`, `jobTitle`, `period`, `jobMissionsShort`, and `displayOnPrint`; keep `companyLogoSrc` digital-only
-- [x] Position `R&D Lab / Side Projects` as a full experience block carrying recent project/training narrative for 2024-present period
-- [x] Add editorial calibration pass for `R&D Lab / Side Projects` wording so it reads as serious professional experience (not a casual personal-project bucket)
-- [x] Define a short print profile summary above experience, with either a dedicated `getResumePrintIntroText` or a shortened print-only variant of `getResumeIntroText`
-- [x] Define print header payload by combining `getGlobalConfig()` + `getHeroData(locale)` + print-specific fields (`phone`, `residence`, `availability`, `portfolio`)
-- [x] Add explicit API/store pipeline for print header data (no direct component hardcoding) *(moved to User Story 6 post-deployment follow-up)*
+- [x] Position recent projects & training block (`Projets personnels` — `"Formation & Montée en compétences"` / `"Training & Skill Development"`, Aug 2025 – Jan 2026) as a full experience entry *(initially drafted as `R&D Lab / Side Projects`)*
+- [x] Add editorial calibration pass for `Projets personnels` wording so it reads as serious professional experience (Otis AI, Harvard CS50P, Nuxt/Docker/Caddy portfolio)
+- [x] Define a short print profile summary above experience via dedicated `getResumePrintProfileText(locale)` -> `/api/resume-print-profile` -> `resumePrintProfileStore.getPrintProfileText(locale)`
+- [x] Define print header payload by reusing shared providers `getGlobalConfig()` (`ownerName`, `phone`, `venue`, `website`, `availability`, `transport`) + `getHeroData(locale)` (`subtitle`, `specialty`, `links`)
+- [x] Connect print header directly to `configStore` (`/api/config`) + `heroStore` (`/api/hero`) with zero component hardcoding *(no separate `printHeaderStore` needed since identity/contact data is shared with the rest of the site)*
 - [x] Define education print payload with only `issuer` (school/institution), `title` (diploma/certification), and `year`
-- [x] Define languages print payload with `name` and `level`, plus optional `img`/icon usage if space allows
+- [x] Define languages print payload with `name` and `level` (`PrintLanguageItem` drops `img` for compact text-only layout)
 - [x] Define skills print payload with sectioned categories and skill items, reusing existing resume skill structure
 - [x] Add `displayOnPrint` at both skill-category and individual skill-item level to allow one-page content selection
 - [x] Add a print-focused projection/getter strategy in store layer to return only fields needed by CV print sections
-- [x] Update store interfaces/types to include print-oriented fields where needed (example: `displayOnPrint`, `jobMissionsShort`)
-- [x] Add dedicated Pinia getters for CV print projections (header, experience, education, skills, and summary) *(moved to User Story 6 post-deployment follow-up)*
+- [x] Update store interfaces/types to include print-oriented fields where needed (`PrintExperienceItem`, `PrintEducationItem`, `PrintSkillSection`, `PrintLanguageItem`)
+- [x] Add dedicated Pinia getters for CV print projections (`getPrintExperiences`, `getPrintEducations`, `getPrintSkills`, `getPrintLanguages`, `getPrintProfileText`); header consumes shared `configStore` + `heroStore` directly *(optional aggregated header getter / orchestrator tracked in US-13)*
 - [x] Ensure print components consume getters directly, with no filtering/mapping logic in template markup
-- [x] Define design direction for print skills inspired by current site resume section + Figma draft: grouped subsections, pill-style skill items, existing Nuxt Icon identifiers, dark background tokens, white text
-- [x] Validate whether language icons can be kept in print layout without harming one-page density; fallback to text-only rendering if space is too constrained
+- [x] Define design direction for print skills: grouped subsections, pill-style skill items (`#1e293b` dark background, white text), kept text-only for compact density and to avoid `@nuxt/icon` PDF pixelation
+- [x] Fallback to text-only rendering for languages (`name` + `level`) to preserve one-page density
 
 **Acceptance Criteria:**
 - [x] Print page displays the same up-to-date content as current data layer
 - [x] No duplicate hardcoded data introduced for print version
 - [x] Locale-specific content is respected
-- [x] Print page has a controlled content density so A4 overflow remains predictable *(final cross-browser/PDF validation moved to User Story 6)*
+- [x] Print page has a controlled content density so A4 overflow remains predictable *(final cross-browser/PDF validation moved to US-13)*
 - [x] Print CV excludes a dedicated Projects section while still providing project depth through portfolio links
-- [x] Experience blocks on print use a shorter mission list and remain within the single-page budget
-- [x] Company logos are excluded from the print version to preserve space for content
+- [x] Experience blocks on print use a shorter mission list (`jobMissionsShort`) and remain within the single-page budget
+- [x] Company logos are excluded from the print version (`getPrintExperiences` strips `companyLogoSrc`) to preserve space for content
 - [x] A short profile summary appears above the experience section and remains concise enough to fit the one-page layout
-- [x] Header includes identity/contact fields required for applications (name, title, email, LinkedIn, GitHub, phone, residence, availability, portfolio)
-- [x] Header uses existing data-flow architecture (`site-content.ts` -> API -> store -> component) *(header hardening follow-up moved to User Story 6)*
-- [x] Education section after experiences uses only institution, diploma title, and graduation year
+- [x] Header includes identity/contact fields required for applications (name, subtitle/specialty, email, LinkedIn, GitHub, phone, venue, availability, transport, website)
+- [x] Header reuses shared `site-content.ts` -> `/api/config` & `/api/hero` -> `configStore` & `heroStore` -> component pipeline without a redundant print-specific header store
+- [x] Education section uses only institution, diploma title, and graduation year
 - [x] Education remains a unified section including degrees and certifications (no split Certifications block for print)
-- [x] `R&D Lab / Side Projects` is presented with calibrated wording and concrete missions to support role credibility
-- [x] Languages section uses existing localized data with language name and proficiency level; icons remain optional based on print-space validation
+- [x] `Projets personnels` (`Formation & Montée en compétences`) is presented with calibrated wording and concrete missions to support role credibility
+- [x] Languages section uses existing localized data with language name and proficiency level in text-only rows
 - [x] Skills section uses grouped subsections with selective visibility at category and item level to preserve one-page readability
-- [x] Skill pills may reuse existing Nuxt Icon identifiers and remain visually aligned with site branding *(final visual validation moved to User Story 6)*
-- [x] Print page consumes a store-level projected model (no direct field filtering inside template markup)
+- [x] Skill pills remain visually aligned with site branding (`#1e293b` / white text, text-only pills) *(final visual QA moved to US-13)*
+- [x] Print page consumes store-level projected models (no direct field filtering inside template markup)
 - [x] Print filtering rules are implemented in API/store/model layer, not in page/component templates
 - [x] Store interface contracts cover print-specific data needs without breaking existing non-print views
 
@@ -503,33 +525,33 @@ As a candidate, I want to trigger browser print from the print page so that I ca
 As a product owner, I want validated print quality across major browsers so that the generated CV is reliable for real-world applications.
 
 **Scope Note:**
-This story centralizes non-blocking hardening/validation items moved from User Stories 2, 3, 5, and 7. These items are planned for a dedicated follow-up branch after the current deployment.
+This story centralizes non-blocking hardening/validation items moved from `US-09`, `US-10`, `US-12`, and `US-14`. These items are planned for a dedicated follow-up branch after production validation.
 
 **Moved Here from Other Stories (non-blocking for current deployment):**
-- [ ] Define icon/picto usage rules for print using existing Nuxt Icon set only where it improves readability *(from User Story 2)*
-- [ ] Add explicit API/store pipeline for print header data (no direct component hardcoding) *(from User Story 3)*
-- [ ] Add dedicated Pinia getters for CV print projections (header, experience, education, skills, and summary) *(from User Story 3)*
-- [ ] Validate behavior with browser native “Save as PDF” *(from User Story 5)*
-- [ ] Document browser setting requirement for final export (`Headers and footers` disabled) *(from User Story 5)*
-- [ ] Convert static CSS blocks in `pages/resume-print-version.vue` into Tailwind utility classes where relevant *(from User Story 7)*
-- [ ] Keep only print-critical custom CSS (`@page`, print overrides, `break-inside`, print-color-adjust) in scoped style blocks *(from User Story 7)*
-- [ ] Validate final output parity between on-screen rendering and PDF print rendering after refactor *(from User Story 7)*
-- [ ] Tailwind-first styling is applied for general layout/spacing/typography *(from User Story 7 acceptance criteria)*
-- [ ] Print layout behavior remains stable after refactor (A4, two-column grid, pills rendering, color preservation) *(from User Story 7 acceptance criteria)*
-- [ ] No regression on current print route UX (CTA, print button, and print media behavior) *(from User Story 7 acceptance criteria)*
+- [x] Replaced `@nuxt/icon` in print view with dedicated inline SVG components (`components/resume/print-version/icons/*.vue`) to prevent pixelated icons in PDF exports *(resolved during implementation; cross-browser PDF sharpness & contrast QA still pending below — from US-09)*
+- [x] Print header API/store pipeline connected without component hardcoding *(from US-10 — implemented directly via shared `configStore` (`/api/config`) + `heroStore` (`/api/hero`); no separate `printHeaderStore` needed since header identity/contact data is shared with the main site)*
+- [x] Dedicated Pinia getters implemented for print-filtered sections (`experienceStore.getPrintExperiences`, `educationsStore.getPrintEducations`, `skillsStore.getPrintSkills`, `languageContentStore.getPrintLanguages`, `resumePrintProfileStore.getPrintProfileText`) *(from US-10 — only an optional aggregated header/orchestrator getter remains unbuilt because header shares `configStore` + `heroStore`)*
+- [ ] Validate behavior with browser native “Save as PDF” *(from US-12)*
+- [ ] Document browser setting requirement for final export (`Headers and footers` disabled) *(from US-12)*
+- [ ] Convert static CSS blocks in `pages/resume-print-version.vue` (and `components/resume/print-version/*.vue`) into Tailwind utility classes where relevant *(from US-14)*
+- [ ] Keep only print-critical custom CSS (`@page`, print overrides, `break-inside`, print-color-adjust) in scoped style blocks *(from US-14)*
+- [ ] Validate final output parity between on-screen rendering and PDF print rendering after refactor *(from US-14)*
+- [ ] Tailwind-first styling is applied for general layout/spacing/typography *(from US-14 acceptance criteria)*
+- [ ] Print layout behavior remains stable after refactor (A4, two-column grid, pills rendering, color preservation) *(from US-14 acceptance criteria)*
+- [ ] No regression on current print route UX (CTA, print button, and print media behavior) *(from US-14 acceptance criteria)*
 
 **Tasks:**
 - [ ] QA pass on Chrome + Firefox (desktop)
 - [ ] Validate A4 rendering, margins, page breaks, and text hierarchy
 - [ ] Regression check on existing resume page
 - [ ] Document known limitations and fallback recommendations
-- [ ] Validate print color contrast and icon rendering quality (screen vs paper/PDF)
+- [ ] Validate print color contrast and inline SVG icon rendering sharpness (screen vs paper/PDF)
 - [ ] Add unit tests for print-oriented store getters/projections (header, experience, education, skills, languages)
-  - [ ] Header getter returns required fields and print-specific values
+  - [ ] Optional: add aggregated header projection / `resumePrintStore` tests if a dedicated header getter is introduced (currently `header.vue` composes shared `configStore` + `heroStore`)
   - [x] Experience getter enforces `displayOnPrint` and prefers `jobMissionsShort` for print
   - [x] Education getter returns only issuer/title/year for print projection
   - [x] Skills getter filters categories/items by `displayOnPrint`
-  - [x] Languages getter returns name/level with optional icon field
+  - [x] Languages getter returns name/level (`PrintLanguageItem`, text-only)
 - [ ] Add tests for print filtering rules (`displayOnPrint`, `jobMissionsShort`, one-page-oriented subset selection)
   - [x] Hidden entries (`displayOnPrint: false`) never reach print component props
   - [ ] Print-projected arrays preserve expected ordering for CV readability
@@ -612,65 +634,26 @@ Use this checklist to validate the print CV end to end before moving any story f
 As a maintainer, I want the print CV page to be refactored from prototype-style CSS to reusable component architecture and Tailwind utilities so that the codebase stays consistent, lighter, and easier to evolve.
 
 **Tasks:**
-- [x] Convert static CSS blocks in `pages/resume-print-version.vue` into Tailwind utility classes where relevant *(moved to User Story 6 post-deployment follow-up)*
-- [x] Keep only print-critical custom CSS (`@page`, print overrides, `break-inside`, print-color-adjust) in scoped style blocks *(moved to User Story 6 post-deployment follow-up)*
-- [ ] Define and implement reusable print components:
-  - [x] `ResumePrintHeader`
-  - [x] `ResumePrintProfile`
-  - [x] `ResumePrintExperience`
-  - [x] `ResumePrintEducation`
-  - [x] `ResumePrintSkills`
-  - [x] `ResumePrintLanguages`
-- [x] Create a reusable `ResumePrintSectionTitle` component for title row pattern (`title + rule`) with optional icon support
-- [x] Reuse icon patterns aligned with the digital resume page where it improves readability
-- [x] Extract repeatable entry markup (example: experience entry block) into dedicated subcomponents when it reduces duplication
-- [x] Validate final output parity between on-screen rendering and PDF print rendering after refactor *(moved to User Story 6 post-deployment follow-up)*
+- [x] Convert static CSS blocks in `pages/resume-print-version.vue` into Tailwind utility classes where relevant *(deferred to US-13 post-deployment follow-up)*
+- [x] Keep only print-critical custom CSS (`@page`, print overrides, `break-inside`, print-color-adjust) in scoped style blocks *(deferred to US-13 post-deployment follow-up)*
+- [x] Define and implement reusable print components (`components/resume/print-version/`):
+  - [x] `ResumePrintVersionHeader` (`header.vue`)
+  - [x] `ResumePrintVersionProfileSection` (`profile-section.vue`)
+  - [x] `ResumePrintVersionExperienceSection` (`experience-section.vue`)
+  - [x] `ResumePrintVersionEducationSection` (`education-section.vue` — placed in `side-column` under Languages, with `main-column` placement commented in page template for quick layout comparison)
+  - [x] `ResumePrintVersionSkillsSection` (`skills-section.vue`)
+  - [x] `ResumePrintVersionLanguageSection` (`language-section.vue`)
+- [x] Create a reusable `ResumePrintVersionSectionTitle` (`section-title.vue`) component for title row pattern (`title + rule`) with optional inline SVG icon support
+- [x] Implement dedicated vector inline SVG icon components under `components/resume/print-version/icons/` (replacing `@nuxt/icon` to avoid PDF icon pixelation)
+- [x] Extract repeatable entry markup (`experience-content.vue`, `education-content.vue`) into dedicated subcomponents
+- [x] Validate final output parity between on-screen rendering and PDF print rendering after refactor *(deferred to US-13 post-deployment follow-up)*
 
 **Acceptance Criteria:**
 - [x] `resume-print-version.vue` is simplified and orchestrates section components rather than owning all markup/CSS
-- [x] Tailwind-first styling is applied for general layout/spacing/typography *(moved to User Story 6 post-deployment follow-up)*
-- [x] Print layout behavior remains stable after refactor (A4, two-column grid, pills rendering, color preservation) *(moved to User Story 6 post-deployment follow-up)*
+- [x] Tailwind-first styling is applied for general layout/spacing/typography *(deferred to US-13 post-deployment follow-up)*
+- [x] Print layout behavior remains stable after refactor (A4, two-column grid, pills rendering, color preservation) *(deferred to US-13 post-deployment follow-up)*
 - [x] Section title pattern is reusable and supports optional icons
-- [x] No regression on current print route UX (CTA, print button, and print media behavior) *(moved to User Story 6 post-deployment follow-up)*
-
----
-
-
-commentaire : A vérifier dans la codebase mais normalement c'est fait 
-#### US-07 — Migrate Identity & Profile Content to site-content.ts (🔴 Not Started)
-**Priority:** Medium  
-**Points:** 5  
-**Sprint Goal:** Centralize remaining hardcoded identity content from components to server-side data
-
-**Context:** Phase 1 data consolidation is complete for business data (experiences, skills, educations, projects, languages, intro). However, some identity/profile content remains hardcoded in components. Moving it to site-content.ts ensures a single source of truth and prepares for future admin dashboard management.
-
-**Tasks:**
-- [ ] 🔴 Migrate hero-big.vue content to site-content.ts (3pts)
-  - Extract personal name ("Hello World! I'm Dylan")
-  - Extract title/subtitle ("Technical Product Owner · Fullstack Developer")
-  - Extract social links (email, LinkedIn, GitHub URLs)
-  - Extract profile picture path
-  - Create `getProfileIdentity()` function in site-content.ts
-  - Create GET /api/profile endpoint
-  - Update hero-big.vue to consume from API/store
-
-- [ ] 🔴 Migrate resume.vue intro paragraph to site-content.ts (2pts)
-  - Extract intro paragraph text (TPO positioning narrative)
-  - Add to existing `getIntroText()` or create `getResumeIntro()` function
-  - Update resume.vue to consume from API/store
-
-**Acceptance Criteria:**
-- [ ] Hero identity data (name, title, links, photo) no longer hardcoded in component
-- [ ] Resume intro paragraph fetched from server
-- [ ] No visual or functional regression
-- [ ] Consistent with existing store/API patterns
-
-**Notes:**
-- Lower priority than business data migration (already done)
-- Not blocking for MVP launch
-- Enables future single-source profile management
-
-**Depends On:** None
+- [x] No regression on current print route UX (CTA, print button, and print media behavior) *(deferred to US-13 post-deployment follow-up)*
 
 ---
 
