@@ -34,20 +34,23 @@ The backlog is a prioritized list of work items organized by:
 
 ### 2.1 Active Sprint Items
 
-#### US-01 — Implement Contact Form (🟡 In Progress)
-**Priority:** High  
+#### US-01 — Implement Contact Form (🔴 Not Started)
+**Priority:** Low  
 **Points:** 13  
 **Sprint Goal:** Allow visitors to send messages
 
+**Current Codebase State:** Only a placeholder `pages/contact.vue` exists (`<sections-hero-small>` + `<other-teasing>` "Coming Soon"), and it is currently ignored in `nuxt.config.ts` with the `/contact` link commented out in `nav-bar.vue`. No `POST /api/contact` route or `ContactMessage` Mongoose model exists yet.
+
 **Tasks:**
-- [ ] 🟡 Backend: Create POST /api/contact endpoint (3pts)
+- [ ] 🔴 Backend: Create POST /api/contact endpoint (3pts)
   - Input validation and sanitization
   - Rate limiting implementation
   - Email notification to admin
-  - Response storage to MongoDB
+  - Response storage to MongoDB (`ContactMessage` model)
   - Error handling and logging
 
-- [ ] 🟡 Frontend: Build contact form component (5pts)
+- [ ] 🔴 Frontend: Build contact form component (5pts)
+  - Replace `<other-teasing>` placeholder in `pages/contact.vue` and re-enable route/navbar link
   - Form fields: name, email, subject, message
   - Client-side validation
   - Loading state and error messaging
@@ -76,29 +79,31 @@ The backlog is a prioritized list of work items organized by:
 
 ---
 
-#### US-02 — Database Connection Optimization (🟡 In Progress)
-**Priority:** Medium  
+#### US-02 — Database Connection Optimization (🔴 Not Started)
+**Priority:** Low  
 **Points:** 8  
 **Sprint Goal:** Reduce database query time and connection overhead
 
+**Context / Current State:** In `server/database/database.ts`, Mongoose currently initializes with an `isConnected` singleton guard, `serverSelectionTimeoutMS: 30000`, `NODE_ENV !== 'production'` debug guard, and `SIGINT`/`SIGTERM` shutdown hooks. Explicit `maxPoolSize`, connection monitoring, indexes, and HTTP caching headers are not yet implemented. Because editorial entities still live in `site-content.ts` (only `TestMessage` exists in MongoDB; `Experience`, `Project`, and `ContactMessage` collections are planned/optional), DB index and query tasks remain deferred until Phase 2 / US-01.
+
 **Tasks:**
-- [ ] 🟡 Add database indexes on commonly queried fields (2pts)
-  - Index on Experience.companyName
-  - Index on Project.category
-  - Compound index on ContactMessage.status + createdAt
+- [ ] 🔴 Add database indexes on commonly queried fields (2pts) *(blocked by Phase 2 MongoDB migration & US-01)*
+  - Index on `Experience.companyName`
+  - Index on `Project.category`
+  - Compound index on `ContactMessage.status + createdAt`
 
-- [ ] 🟢 Configure Mongoose connection pooling (2pts)
-  - Set maxPoolSize = 10
-  - Enable connection monitoring
+- [ ] 🔴 Configure Mongoose connection pooling (2pts)
+  - Set `maxPoolSize = 10` in `server/database/database.ts` (`mongoose.connect` currently only sets `serverSelectionTimeoutMS: 30000`)
+  - Enable connection event monitoring (`connected`, `disconnected`, `error`)
 
-- [ ] 🔴 Query optimization audit (2pts)
+- [ ] 🔴 Query optimization audit (2pts) *(depends on MongoDB collections from Phase 2)*
   - Review all API queries
   - Remove N+1 queries
   - Select only needed fields
 
 - [ ] 🔴 Caching layer implementation (2pts)
+  - HTTP `Cache-Control` headers on Nitro API endpoints (applicable immediately)
   - Add Redis for session caching (future)
-  - HTTP Cache-Control headers
 
 **Acceptance Criteria:**
 - [ ] Database queries complete in < 100ms
@@ -144,7 +149,7 @@ The backlog is a prioritized list of work items organized by:
 
 **Notes:**
 - This completes **Phase 1 (Consolidation)** for business data (see MODEL.md)
-- All 6 data stores now use Composition API pattern
+- All 6 core business/config data stores (`configStore`, `heroStore`, `experienceStore`, `skillsStore`, `educationsStore`, `projectsStore`) use the Composition API pattern; 4 intro/language stores (`introStore`, `resumeIntroStore`, `resumePrintProfileStore`, `languageContentStore`) remain on Options API and are tracked in `US-25`
 - Phase 2 (MongoDB) will come later
 - Admin dashboard comes after Phase 2
 
@@ -181,45 +186,45 @@ The backlog is a prioritized list of work items organized by:
 
 ---
 
-#### US-05 — Content Repositioning: Product Owner Profile (🟡 In Progress)
-**Priority:** High  
-**Points:** 8  
-**Sprint Goal:** Reposition profile narrative towards "Technical Product Owner & Full-Stack Developer" target role
 
-**Context:** Based on career analysis, target role is Technical Product Owner at companies like Davidson. Current content emphasizes frontend development. Need to reframe narrative to highlight:
+#### US-05 — Content Repositioning: Product Owner Profile (🟡 In Progress)
+**Priority:** Low *(core repositioning complete; optional project-description enrichment remaining)*  
+**Points:** 8  
+**Sprint Goal:** Reposition profile narrative towards "Product Owner / Chef de Projet (Web, CRM & Plateformes Digitales)" target role
+
+**Context:** Based on career analysis, target role is Product Owner / Technical Product Owner / Chef de Projet Digital. Core narrative, experiences, and skills have been reframed in `site-content.ts` to highlight:
 - Product strategy & backlog management experience (7 years)
 - Technical depth (Docker, APIs, DevOps, full-stack)
 - Project management & cross-functional communication
 - Business-to-technical translation skills
 
 **Tasks:**
-- [x] 🟢 Update intro bio paragraph (2pts) — *Done 2026-03-01*
-  - Updated hero-big.vue subtitle: "Technical Product Owner · Fullstack Developer"
-  - Updated intro text in site-content.ts with TPO positioning
-  - Updated resume.vue intro paragraph with strategic narrative
+- [x] 🟢 Update intro bio paragraph & hero positioning (2pts) — *Done 2026-03-01 (refined later in i18n/print)*
+  - Updated `getHeroData` in `site-content.ts` (`hero-big.vue` consumes `heroStore`): `"Product Owner / Chef de Projet · Web, CRM & Plateformes Digitales"` (EN: `"Product Owner / Project Manager · Web, CRM & Digital Platforms"`)
+  - Updated `getIntroText(locale)` in `site-content.ts` with PO/Chef de Projet positioning
+  - Updated `getResumeIntroText(locale)` and `getResumePrintProfileText(locale)` with strategic narrative
 
-- [ ] 🔴 Refactor experience descriptions (3pts)
-  - Reframe DII/POLITICO role to emphasize PO/TPM aspects
-  - Highlight: backlog management, roadmap ownership, developer collaboration
-  - Add metrics: "managed 50+ enterprise clients", "led 100+ feature launches"
-  - Soften pure development tasks; emphasize strategic value
+- [x] 🟢 Refactor experience descriptions (3pts) — *Verified in `site-content.ts`*
+  - Reframed DII/POLITICO role title to `"Product Owner Web & CRM"` (EN: `"Web & CRM Product Owner"`)
+  - Highlighted WordPress Multisite governance, Figma, Salesforce 3-month migration, Jira User Stories, UAT, and collaboration across GitHub PRs / LWC
+  - Added concrete client references (Uber, KPMG, Le Figaro, L'Agefi, Politico) and metrics (`> 1,000 unique visits/day`)
+  - Framed `Projets personnels (2025-2026)` with product scoping, PRD, Figma, and architecture/DevOps outcomes
 
-- [ ] 🔴 Update skills section ordering (1pt)
-  - Move "Project Management" to top tier
-  - Add "Product Strategy, Agile/Scrum, Backlog Management"
-  - Reframe "Backend" as "Full-Stack Capabilities"
+- [x] 🟢 Update skills section ordering (1pt) — *Verified in `site-content.ts`*
+  - Moved `"Gestion de Projet"` / `"Project Management"` to tier #1 (`Jira`, `Confluence`, `Agile / Kanban & Scrum`, `Spécifications fonctionnelles`, `Gestion des parties prenantes`)
+  - Placed `"CRM & Plateformes Business"` in tier #2 (`Salesforce`, `WordPress`, `Google Analytics`)
+  - Kept `"Backend & Bases de données"` label intact alongside `"Web & Digital"` and `"Outils & Workflow"`
 
-- [ ] 🔴 Enhance project descriptions (2pts)
-  - Focus on product decisions made, not just tech implementation
-  - Highlight business metrics (users, impact, ROI)
-  - Link projects to PO narrative (strategy → execution)
+- [ ] 🔴 Enhance project descriptions — combine technical depth & PO angle (2pts) *(Non-urgent / Optional)*
+  - Preserve existing technical architecture depth in `getProjects(locale)` (useful credibility signal for recruiters)
+  - Enrich descriptions alongside technical bullets to also highlight product decisions, problem framing, and business impact / ROI (plenty of room on `/portfolio` without replacing technical details)
 
 **Acceptance Criteria:**
-- [x] Intro clearly positions as "Technical Product Owner"
-- [ ] Experience descriptions emphasize PO/strategy over pure development
-- [ ] Project section highlights product thinking & business impact
-- [ ] All content naturally flows from dev → PO progression
-- [ ] Recruiter reading profile sees "Technical PO" profile fit
+- [x] Intro & hero clearly position as Product Owner / Chef de Projet
+- [x] Experience descriptions emphasize PO/strategy alongside technical execution
+- [ ] Project section combines existing technical depth with product thinking & business impact *(non-urgent optional enrichment)*
+- [x] All content naturally flows from digital/web execution → PO progression
+- [x] Recruiter reading profile sees Product Owner / Technical PO profile fit
 
 **Keywords to incorporate:**
 - Technical Product Owner, Product Engineer, Technical Product Manager
@@ -235,6 +240,7 @@ The backlog is a prioritized list of work items organized by:
 - See competitive opportunity analysis in BACKLOG intro
 
 ---
+
 
 #### US-06 — Mobile Optimization (🔴 Not Started)
 **Priority:** Medium  
@@ -253,7 +259,7 @@ The backlog is a prioritized list of work items organized by:
   - WebP with fallback
 
 - [ ] 🔴 Mobile navigation improvements (3pts)
-  - Add hamburger menu for mobile
+  - Audit & polish existing mobile drawer menu (already implemented in `nav-bar.vue` with `isMenuOpen` / slide transition)
   - Touch-friendly scrolling
   - Fix font sizing for mobile
 
@@ -273,6 +279,8 @@ The backlog is a prioritized list of work items organized by:
 
 ---
 
+
+commentaire : refait un check dans la codebase, mais normalement tout dessus est à jour car ça a été le dernier développement sur lequel on a travaillé
 ### 2.2 Sprint 25.2 - Resume Print (A4)
 **Duration:** TBD (proposed: 1 week)  
 **Goal:** Add a printable CV experience directly in the Nuxt app, with an A4-ready layout for job applications and a simple user flow from Resume page to browser print/download.
@@ -560,6 +568,8 @@ This story centralizes non-blocking hardening/validation items moved from User S
 - [x] CTA-to-print navigation and print action trigger are covered by automated interaction tests
 - [ ] Stores and print components have dedicated test coverage for all print-specific data contracts
 
+
+commentaire : Ce sera à moi de mettre à jour cette partie
 ### Sprint 25.2 Validation Checklist (E2E)
 Use this checklist to validate the print CV end to end before moving any story from 🟣 Ready for Production to 🟢 Done.
 
@@ -625,6 +635,8 @@ As a maintainer, I want the print CV page to be refactored from prototype-style 
 
 ---
 
+
+commentaire : A vérifier dans la codebase mais normalement c'est fait 
 #### US-07 — Migrate Identity & Profile Content to site-content.ts (🔴 Not Started)
 **Priority:** Medium  
 **Points:** 5  
@@ -678,9 +690,11 @@ As a maintainer, I want the print CV page to be refactored from prototype-style 
 
 **Current Priority Order (Q1-Q3 2026):**
 
+
+commentaire : J'ai passé le contact form en low
 1. ~~**Data Migration (Q1 - CRITICAL):** Move skills & education to site-content.ts~~ ✅ **DONE** (2026-03-01) — Skills, educations & projects migrated + stores + APIs
 2. **Content Repositioning (Q1 - CRITICAL):** Rebrand as Technical Product Owner — 🟡 IN PROGRESS (intro done, experience descriptions pending)
-3. **Contact Form (Q1 - HIGH):** Complete API + UI
+3. **Contact Form (Q1 - LOW-PRIORITY):** Complete API + UI
 4. **Mobile Optimization (Q1-Q2 - HIGH):** Ensure responsive perfection
 5. **MongoDB Migration (Q2 - MEDIUM):** Move data to persistence layer
 6. **Analytics & Monitoring (Q2 - MEDIUM):** Plausible, Sentry integration
@@ -695,6 +709,7 @@ As a maintainer, I want the print CV page to be refactored from prototype-style 
 - Admin dashboard is deferred because current hardcoded approach is intentional and manageable
 - Rushing admin UI before data is clean wastes effort on rework
 
+commentaire : pour le moment c'est ok pour cet epic
 ### Epic 1: Admin Dashboard (Planned Q2-Q3 2026)
 **Status:** 🔴 Not Started  
 **Complexity:** High  
@@ -909,6 +924,7 @@ As a maintainer, I want the print CV page to be refactored from prototype-style 
 
 ### Epic 5: Code Quality & Architecture (Planned Q1-Q2 2026)
 
+commentaire : le point concernant l'Epic 4 est à analyser car j'ignore pourquoi on a pas mentionné d'Epic 4, je pense qu'il n'a pas existé ou il y a eu un une erreur de nommage des epics
 > [!NOTE]
 > Epic 4 is intentionally absent from this backlog. It may be introduced in a future planning cycle if a new theme of work emerges. Epic numbering should not be renumbered retroactively — IDs are immutable.
 **Status:** 🟡 In Progress  
@@ -917,6 +933,7 @@ As a maintainer, I want the print CV page to be refactored from prototype-style 
 
 ⚠️ **IMPORTANT NOTE:** This epic focuses on improving code quality, architecture patterns, and maintainability. These improvements enable cleaner future development, better team collaboration, and reduced technical debt.
 
+commentaire : à vérifier dans la codebase, mais du coup il doit y avoir encore des éléments utilisant la options api (je pense notamment à ce qu'on a mis dans le US-03 au sujet des stores)
 #### US-25 — Refactor Stores to Composition API (🔴 Not Started)
 **Priority:** Medium  
 **Points:** 13  
@@ -1289,6 +1306,7 @@ describe('SkillSection', () => {
 
 ---
 
+commentaire : je ne sais pas pourquoi ce bug est mentionné vu que on a pas encore développé le formulaire de contact. on supprime ça
 #### Bug #2: Contact Form Not Sending Emails
 **Severity:** 🟠 High  
 **Status:** 🟡 In Progress  
@@ -1313,6 +1331,7 @@ describe('SkillSection', () => {
 
 ---
 
+commentaire : je vais vérifier ça, mais non a pas ou plus ce bug
 #### Bug #3: Images Not Loading on Mobile
 **Severity:** 🟠 High  
 **Status:** 🟡 In Progress  
@@ -1336,6 +1355,7 @@ describe('SkillSection', () => {
 
 ---
 
+commentaire : on a jamais fait le lighthouse score donc pour le moment c'est à supprimer
 #### Bug #4: Lighthouse Score Lower on Mobile
 **Severity:** 🟡 Medium  
 **Status:** 🔴 Not Started  
@@ -1355,6 +1375,7 @@ describe('SkillSection', () => {
 
 ---
 
+commentaire : à vérfifier s'il y a un souci, mais côté utilisateur / navigateur, je ne vois pas de souci de rendu. 
 #### Bug #5: Experience Section HTML Not Rendering
 **Severity:** 🟡 Medium  
 **Status:** 🟢 Done  
