@@ -172,9 +172,9 @@ export function getResumePrintProfileText(locale: string): string {
             jobTitle: "Montée en compétences",
             period: "Août 2025 - Janvier 2026",
             jobMissions: [
-              "<strong><em>AI Art Shield</em> — Protection des œuvres d'illustrateurs :</strong> Conception et développement d'une application en ligne de commande, écrite en Python et dédiée à la protection des créations visuelles. Cadrage fonctionnel, rédaction du PRD et implémentation de la logique métier. Projet final du cursus Harvard CS50P.",   
+              "<strong>AI Art Shield — Protection des œuvres d'illustrateurs :</strong> Conception et développement d'une application en ligne de commande, écrite en Python et dédiée à la protection des créations visuelles. Cadrage fonctionnel, rédaction du PRD et implémentation de la logique métier. Projet final du cursus Harvard CS50P.",   
               "<strong>Architecture & DevOps (Site Portfolio) :</strong> Déploiement et maintenance en production du site portfolio (dylan-tettarasar.dev) développé sous <strong>Nuxt.js</strong>. Conteneurisation complète via <strong>Docker</strong> et configuration d'un reverse-proxy <strong>Caddy</strong> sur serveur VPS (gestion automatisée du HTTPS/DNS).",
-              "<strong>Création du SaaS <em>Otis AI</em> :</strong> Conception et développement d'une application web de génération de contenu texte optimisé pour le SEO. Rédaction des spécifications, design d'interface (Figma) et déploiement d'une <strong>architecture découplée</strong> (Frontend Vue.js / Backend Node.js-Express) avec intégration des API OpenAI et Stripe. Mise en place de tests unitaires et d'intégration (Vitest)."
+              "<strong>Création du SaaS Otis AI :</strong> Conception et développement d'une application web de génération de contenu texte optimisé pour le SEO. Rédaction des spécifications, design d'interface (Figma) et déploiement d'une <strong>architecture découplée</strong> (Frontend Vue.js / Backend Node.js-Express) avec intégration des API OpenAI et Stripe. Mise en place de tests unitaires et d'intégration (Vitest)."
             ],
             jobMissionsShort: [
               "<strong>Application web de génération de contenu texte SEO :</strong> Cadrage fonctionnel, UX/UI (Figma), modélisation de données, développement Vue.js et Node.js/Express, intégration des API OpenAI et Stripe, tests unitaires et d'intégration (Vitest).",
@@ -187,9 +187,9 @@ export function getResumePrintProfileText(locale: string): string {
             jobTitle: "Skill Development",
             period: "August 2025 - January 2026",
             jobMissions: [
-              "<strong><em>AI Art Shield</em> — Creative Protection Tool:</strong> Designed and built a Python CLI app dedicated to protecting artists' visual artwork. Functional scoping, PRD and business logic implementation. Final project of Harvard CS50P.",   
+              "<strong>AI Art Shield — Creative Protection Tool:</strong> Designed and built a Python CLI app dedicated to protecting artists' visual artwork. Functional scoping, PRD and business logic implementation. Final project of Harvard CS50P.",   
               "<strong>Architecture & DevOps (Portfolio Site):</strong> Deployment and production maintenance of the portfolio website (dylan-tettarasar.dev) built with <strong>Nuxt.js</strong>. Full containerization via <strong>Docker</strong> and setup of a <strong>Caddy</strong> reverse-proxy on a VPS server (automated HTTPS/DNS management).",
-              "<strong>SaaS Design - <em>Otis AI</em>:</strong> Full product management of an AI content generation application. Scoped functional specifications, UI design (Figma), and deployed a <strong>decoupled architecture</strong> (Vue.js Frontend / Node.js-Express Backend) integrated with OpenAI and Stripe APIs. Implemented testing with Vitest."
+              "<strong>SaaS Design - Otis AI:</strong> Full product management of an AI content generation application. Scoped functional specifications, UI design (Figma), and deployed a <strong>decoupled architecture</strong> (Vue.js Frontend / Node.js-Express Backend) integrated with OpenAI and Stripe APIs. Implemented testing with Vitest."
             ],
             jobMissionsShort: [
               "<strong>Web app for SEO text content generation:</strong> Functional scoping, UI/UX in Figma, data modeling, Vue.js and Node.js/Express build, OpenAI and Stripe API integrations, and unit/integration testing (Vitest).",
