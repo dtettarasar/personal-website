@@ -163,37 +163,37 @@ export function getResumePrintProfileText(locale: string): string {
     // 1. On définit la structure technique et les clés de traduction
     const experiencesBase = [
       {
-        companyName: "Projets personnels",
+        companyName: "Formation & Projets techniques",
         companyVenue: "Rambouillet, France",
         companyLogoSrc: "/img/resume/experiences/research-and-development.png",
         displayOnPrint: true,
         translations: {
           fr: {
-            jobTitle: "Formation & Montée en compétences",
+            jobTitle: "Montée en compétences",
             period: "Août 2025 - Janvier 2026",
             jobMissions: [
-              "<strong>Cursus Harvard CS50P (Python) & Protection Créative :</strong> Apprentissage des fondations de Python, approfondissement de la programmation orientée objet. Conception d’<em>AI Art Shield</em> (Projet final Harvard) : une application en ligne de commande (CLI) dédiée à la protection des œuvres des illustrateurs (Cadrage, PRD, logique POO).",
+              "<strong><em>AI Art Shield</em> — Protection des œuvres d'illustrateurs :</strong> Conception et développement d'une application en ligne de commande, écrite en Python et dédiée à la protection des créations visuelles. Cadrage fonctionnel, rédaction du PRD et implémentation de la logique métier. Projet final du cursus Harvard CS50P.",   
               "<strong>Architecture & DevOps (Site Portfolio) :</strong> Déploiement et maintenance en production du site portfolio (dylan-tettarasar.dev) développé sous <strong>Nuxt.js</strong>. Conteneurisation complète via <strong>Docker</strong> et configuration d'un reverse-proxy <strong>Caddy</strong> sur serveur VPS (gestion automatisée du HTTPS/DNS).",
-              "<strong>Conception du SaaS <em>Otis AI</em> :</strong> Pilotage produit complet d'une application de génération de contenu texte optimisé pour le SEO. Cadrage des spécifications, design d'interface (Figma) et déploiement d'une <strong>architecture découplée</strong> (Frontend Vue.js / Backend Node.js-Express) avec intégration des API OpenAI et Stripe. Mise en place de tests unitaires et d'intégration (Vitest)."
+              "<strong>Création du SaaS <em>Otis AI</em> :</strong> Conception et développement d'une application web de génération de contenu texte optimisé pour le SEO. Rédaction des spécifications, design d'interface (Figma) et déploiement d'une <strong>architecture découplée</strong> (Frontend Vue.js / Backend Node.js-Express) avec intégration des API OpenAI et Stripe. Mise en place de tests unitaires et d'intégration (Vitest)."
             ],
             jobMissionsShort: [
               "<strong>Application web de génération de contenu texte SEO :</strong> Cadrage fonctionnel, UX/UI (Figma), modélisation de données, développement Vue.js et Node.js/Express, intégration des API OpenAI et Stripe, tests unitaires et d'intégration (Vitest).",
-              "<strong>Formation Harvard CS50P :</strong> Apprentissage des fondations de Python et développement d'un outil dédié à la protection des créations visuelles.",
+              "<strong>AI Art Shield (Harvard CS50P) :</strong> Conception et développement d'une application Python de protection des œuvres d'illustrateurs.",      
               "<strong>Site portfolio personnel :</strong> Conception UI/UX, intégration web, déploiement sous Nuxt.js avec Docker, reverse-proxy Caddy sur VPS et configuration HTTPS/DNS.",
               "<strong>Projets & Démonstrations :</strong> Retrouvez l'ensemble des réalisations sur <br> <strong>dylan-tettarasar.dev/portfolio</strong>."
             ]
           },
           en: {
-            jobTitle: "Training & Skill Development",
+            jobTitle: "Skill Development",
             period: "August 2025 - January 2026",
             jobMissions: [
-              "<strong>Harvard CS50P (Python) & Creative Protection:</strong> Deep dive into Object-Oriented Programming. Conceived <em>AI Art Shield</em> (Harvard Final Project): Command Line Interface (CLI) app dedicated to protecting artists' artwork (Scoping, PRD, OOP logic).",
+              "<strong><em>AI Art Shield</em> — Creative Protection Tool:</strong> Designed and built a Python CLI app dedicated to protecting artists' visual artwork. Functional scoping, PRD and business logic implementation. Final project of Harvard CS50P.",   
               "<strong>Architecture & DevOps (Portfolio Site):</strong> Deployment and production maintenance of the portfolio website (dylan-tettarasar.dev) built with <strong>Nuxt.js</strong>. Full containerization via <strong>Docker</strong> and setup of a <strong>Caddy</strong> reverse-proxy on a VPS server (automated HTTPS/DNS management).",
               "<strong>SaaS Design - <em>Otis AI</em>:</strong> Full product management of an AI content generation application. Scoped functional specifications, UI design (Figma), and deployed a <strong>decoupled architecture</strong> (Vue.js Frontend / Node.js-Express Backend) integrated with OpenAI and Stripe APIs. Implemented testing with Vitest."
             ],
             jobMissionsShort: [
               "<strong>Web app for SEO text content generation:</strong> Functional scoping, UI/UX in Figma, data modeling, Vue.js and Node.js/Express build, OpenAI and Stripe API integrations, and unit/integration testing (Vitest).",
-              "<strong>Harvard CS50P Training:</strong> Python fundamentals and development of a tool dedicated to protecting visual artwork.",
+              "<strong>AI Art Shield (Harvard CS50P):</strong> Designed and built a Python application to protect artists' artwork.",   
               "<strong>Personal portfolio website:</strong> UI/UX design, web integration, Nuxt.js deployment with Docker, Caddy reverse-proxy on VPS, and HTTPS/DNS setup.",
               "<strong>Projects & Demos:</strong> Explore all live projects and achievements at <br> <strong>dylan-tettarasar.dev/portfolio</strong>."
             ]
@@ -257,7 +257,7 @@ export function getResumePrintProfileText(locale: string): string {
         displayOnPrint: true,
         translations: {
           fr: {
-            jobTitle: "Chargé de Marketing Digital & Référent Web",
+            jobTitle: "Chargé de Marketing Digital",
             period: "Février 2016 - Juin 2017",
             jobMissions: [
               "<strong>Interface Technique Internationale :</strong> Point de contact unique de l'équipe de développement basée au <strong>siège allemand</strong> (<strong>suivi des bugs</strong> sur la plateforme interne, cadrage et remontée des <strong>demandes d’évolution</strong>).",
@@ -270,7 +270,7 @@ export function getResumePrintProfileText(locale: string): string {
           ]
           },
           en: {
-            jobTitle: "Digital Marketing Manager & Web Referent",
+            jobTitle: "Digital Marketing Manager",
             period: "February 2016 - June 2017",
             jobMissions: [
               "<strong>International Technical Interface:</strong> Single point of contact for the core development team based at the <strong>German headquarters</strong> (<strong>bug tracking</strong> on the internal platform, scoping, and escalating <strong>technical evolution requests</strong>).",

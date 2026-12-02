@@ -57,9 +57,10 @@ const missionsToRender = computed(() => {
 
 .entry-header h3 {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: 1.1rem;
   font-family: Georgia, "Times New Roman", serif;
-  color: #0f172a;
+  color: #0f766e;
+  font-weight: bold;
 }
 
 .entry-header span {
@@ -69,10 +70,10 @@ const missionsToRender = computed(() => {
 
 .entry-meta {
   margin: 1px 0 4px;
-  font-size: 0.7rem;
+  font-size: 0.65rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #0f766e;
+  color: #0f172a;
 }
 
 ul {
