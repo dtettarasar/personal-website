@@ -178,7 +178,7 @@ export function getResumePrintProfileText(locale: string): string {
             ],
             jobMissionsShort: [
               "<strong>Application web de génération de contenu texte SEO :</strong> Cadrage fonctionnel, UX/UI (Figma), modélisation de données, développement Vue.js et Node.js/Express, intégration des API OpenAI et Stripe, tests unitaires et d'intégration (Vitest).",
-              "<strong>AI Art Shield (Harvard CS50P) :</strong> Conception et développement d'une application Python de protection des œuvres d'illustrateurs.",      
+              "<strong>Application de protection des œuvres d'illustrateurs (Harvard CS50P) :</strong> Conception et développement d'une application Python.",         
               "<strong>Site portfolio personnel :</strong> Conception UI/UX, intégration web, déploiement sous Nuxt.js avec Docker, reverse-proxy Caddy sur VPS et configuration HTTPS/DNS.",
               "<strong>Projets & Démonstrations :</strong> Retrouvez l'ensemble des réalisations sur <br> <strong>dylan-tettarasar.dev/portfolio</strong>."
             ]
@@ -193,7 +193,7 @@ export function getResumePrintProfileText(locale: string): string {
             ],
             jobMissionsShort: [
               "<strong>Web app for SEO text content generation:</strong> Functional scoping, UI/UX in Figma, data modeling, Vue.js and Node.js/Express build, OpenAI and Stripe API integrations, and unit/integration testing (Vitest).",
-              "<strong>AI Art Shield (Harvard CS50P):</strong> Designed and built a Python application to protect artists' artwork.",   
+              "<strong>Artists' artwork protection app (Harvard CS50P):</strong> Designed and built a Python application.",      
               "<strong>Personal portfolio website:</strong> UI/UX design, web integration, Nuxt.js deployment with Docker, Caddy reverse-proxy on VPS, and HTTPS/DNS setup.",
               "<strong>Projects & Demos:</strong> Explore all live projects and achievements at <br> <strong>dylan-tettarasar.dev/portfolio</strong>."
             ]
