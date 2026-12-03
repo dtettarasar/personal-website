@@ -409,7 +409,7 @@ export function getSkills(locale: string): {
           { 
             icon: "mdi:file-document-edit", 
             label: { fr: "Spécifications fonctionnelles", en: "Functional Specs" },
-            displayOnPrint: true
+            displayOnPrint: false
           },
           { 
             icon: "mdi:account-group", 

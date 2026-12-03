@@ -70,10 +70,11 @@ const sectionTitle = computed(() => {
   display: inline-flex;
   align-items: center;
   border-radius: 999px;
-  background: #1e293b;
-  color: #ffffff;
-  font-size: 0.68rem;
+  background: #e7f1f0;
+  color: #1e293b;
+  font-size: 0.76rem;
   padding: 3px 8px;
+  border: 1px solid #0f766e !important;
 }
 
 @media print {
@@ -84,9 +85,9 @@ const sectionTitle = computed(() => {
   }
 
   .pill {
-    background: #1e293b !important;
-    color: #ffffff !important;
-    border: 1px solid #1e293b !important;
+    background: #e7f1f0 !important;
+    color: #1e293b !important;
+    border: 1px solid #0f766e !important;
   }
 }
 </style>
